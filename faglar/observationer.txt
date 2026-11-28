@@ -1,5 +1,6 @@
-# Mina fågelobservationer – en rad per fågel:  datum; art; plats
-# Platsen kan utelämnas. Rader som börjar med # hoppas över.
+# Mina fågelobservationer – en rad per fågel:  datum; art; plats; eget foto
+# Plats och foto kan utelämnas. Rader som börjar med # hoppas över.
+# Enklast är att lägga till fåglar via formuläret på duomilia.se/faglar/ny/
 # Efter ändring: kör  node scripts/birds.js  (hämtar bild och fakta för nya arter)
 #
 # EXEMPEL – byt ut mot dina egna fåglar.

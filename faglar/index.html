@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fågelskådning – Duomilia</title>
+  <meta name="description" content="Fåglar jag sett, år för år">
+  <style>
+    :root {
+      --bg: #1c1714;
+      --card: #26201c;
+      --text: #f6f1ec;
+      --muted: rgba(246, 241, 236, 0.62);
+      --border: rgba(255, 255, 255, 0.1);
+      --accent: #ffa25c;
+      --new: #7fd18b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      line-height: 1.4;
+    }
+    main { max-width: 1100px; margin: 0 auto; padding: 24px 16px 64px; }
+    .back { color: var(--muted); text-decoration: none; font-size: 0.9rem; }
+    .back:hover { color: var(--accent); }
+    .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .add {
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #1c1714;
+      font-weight: 700;
+      font-size: 0.9rem;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .add:hover { filter: brightness(1.08); }
+    .credit.own { background: rgba(0, 0, 0, 0.65); color: #fff; font-weight: 600; }
+    h1 { font-size: 2.2rem; margin: 12px 0 4px; letter-spacing: -0.02em; }
+    .lead { margin: 0 0 28px; color: var(--muted); }
+    .lead strong { color: var(--accent); }
+
+    .grid {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 22px;
+    }
+    .bird {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .photo { position: relative; }
+    .photo img {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+      display: block;
+      background: #000;
+    }
+    .credit {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      max-width: 100%;
+      padding: 2px 6px;
+      font-size: 0.65rem;
+      color: rgba(255, 255, 255, 0.8);
+      background: rgba(0, 0, 0, 0.55);
+      border-top-left-radius: 6px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .new {
+      position: absolute;
+      left: 8px;
+      top: 8px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--new);
+      color: #10240f;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+    .info { padding: 12px 14px 14px; font-size: 0.85rem; display: flex; flex-direction: column; gap: 2px; flex: 1; }
+    .name { font-weight: 700; font-size: 1.05rem; }
+    .latin { color: var(--muted); font-style: italic; }
+    .seen { color: var(--muted); margin-top: 6px; }
+    details { margin-top: 8px; }
+    summary { cursor: pointer; color: var(--accent); font-size: 0.82rem; }
+    details p { margin: 8px 0 4px; color: var(--muted); }
+    details a { color: var(--accent); }
+
+    .years { margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--border); }
+    .years h2 { font-size: 1rem; color: var(--muted); font-weight: 600; margin: 0 0 10px; }
+    .years nav { display: flex; flex-wrap: wrap; gap: 8px; }
+    .years a {
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      color: var(--text);
+      text-decoration: none;
+      font-variant-numeric: tabular-nums;
+    }
+    .years a:hover { border-color: var(--accent); }
+    .years a[aria-current] { background: var(--accent); border-color: var(--accent); color: #1c1714; font-weight: 700; }
+    .note { margin-top: 32px; font-size: 0.75rem; color: var(--muted); }
+    .note a { color: inherit; }
+
+    @media (max-width: 520px) {
+      h1 { font-size: 1.8rem; }
+      .grid { grid-template-columns: 1fr 1fr; gap: 12px; }
+      .info { padding: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="top">
+      <a class="back" href="/">← Duomilia</a>
+      <a class="add" href="/faglar/ny/">+ Lägg till fågel</a>
+    </div>
+    <h1>Fågelskådning</h1>
+    <p class="lead" id="lead">Laddar…</p>
+    <ul class="grid" id="grid"></ul>
+    <section class="years">
+      <h2>Andra år</h2>
+      <nav id="years"></nav>
+    </section>
+    <p class="note">
+      Foton från <a href="https://www.inaturalist.org" target="_blank" rel="noopener">iNaturalist</a> (fotografen anges på bilden),
+      texter från <a href="https://sv.wikipedia.org" target="_blank" rel="noopener">svenska Wikipedia</a>.
+    </p>
+  </main>
+
+  <script>
+    // Data från birds.json (skapas av scripts/birds.js från observationer.txt).
+    // Vilket år som visas står efter # i adressen, t.ex. /faglar/#2025.
+    const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+    const date = (d) => new Date(d + "T12:00").toLocaleDateString("sv-SE", { day: "numeric", month: "short" });
+    // "(c) Roy Lowry, some rights reserved (CC BY), uploaded by …" → "© Roy Lowry · CC BY"
+    const credit = (c) => {
+      const who = c.match(/^\(c\)\s*([^,]+)/)?.[1] ?? c.match(/uploaded by (.+)$/)?.[1] ?? "";
+      const lic = c.match(/\((CC[^)]*)\)/)?.[1] ?? (c.includes("no rights reserved") ? "CC0" : "");
+      return [who && `© ${who}`, lic].filter(Boolean).join(" · ");
+    };
+
+    let data;
+
+    function show() {
+      const obs = data.observations;
+      const years = [...new Set(obs.map((o) => Number(o.date.slice(0, 4))))].sort((a, b) => b - a);
+      const year = Number(location.hash.slice(1)) || years[0];
+
+      // Första gången du någonsin såg varje art (för "Ny art!")
+      const firstEver = {};
+      for (const o of obs) if (!firstEver[o.species] || o.date < firstEver[o.species]) firstEver[o.species] = o.date;
+
+      // En ruta per art det här året: första observationen, plats och antal gånger
+      const perSpecies = new Map();
+      for (const o of [...obs].reverse()) {
+        if (Number(o.date.slice(0, 4)) !== year) continue;
+        const s = perSpecies.get(o.species) ?? { ...o, times: 0 };
+        s.times++;
+        if (o.photo) s.ownPhoto = o.photo; // senaste egna fotot vinner
+        perSpecies.set(o.species, s);
+      }
+      // Senast sedda arten först
+      const list = [...perSpecies.values()].sort((a, b) => b.date.localeCompare(a.date));
+      const lifeList = Object.keys(firstEver).length;
+      const newThisYear = list.filter((s) => firstEver[s.species] === s.date).length;
+
+      document.title = `Fågelskådning ${year} – Duomilia`;
+      document.getElementById("lead").innerHTML =
+        `${year}: <strong>${list.length} arter</strong>` +
+        (newThisYear ? ` · ${newThisYear} nya` : "") +
+        ` · Livslista: ${lifeList} arter`;
+
+      document.getElementById("grid").innerHTML = list.map((s) => {
+        const sp = data.species[s.species];
+        const isNew = firstEver[s.species] === s.date;
+        return `
+          <li class="bird">
+            <div class="photo">
+              ${s.ownPhoto
+                ? `<img src="${esc(s.ownPhoto)}" alt="${esc(sp.name)}, mitt foto" loading="lazy"><span class="credit own">📷 Eget foto</span>`
+                : sp.photo
+                  ? `<img src="${esc(sp.photo.url)}" alt="${esc(sp.name)}" loading="lazy"><span class="credit">${esc(credit(sp.photo.credit))}</span>`
+                  : ""}
+              ${isNew ? `<span class="new">Ny art!</span>` : ""}
+            </div>
+            <div class="info">
+              <span class="name">${esc(sp.name)}</span>
+              <span class="latin">${esc(sp.latin)}</span>
+              <span class="seen">Första gången ${year}: ${date(s.date)}${s.place ? ` · ${esc(s.place)}` : ""}</span>
+              ${s.times > 1 ? `<span class="seen">Sedd ${s.times} gånger</span>` : ""}
+              ${sp.wiki ? `
+                <details>
+                  <summary>Om ${esc(sp.name.toLowerCase())}</summary>
+                  <p>${esc(sp.wiki.text)}</p>
+                  <a href="${esc(sp.wiki.url)}" target="_blank" rel="noopener">Läs mer på Wikipedia →</a>
+                </details>` : ""}
+            </div>
+          </li>`;
+      }).join("");
+
+      document.getElementById("years").innerHTML = years.map((y) =>
+        `<a href="#${y}"${y === year ? ' aria-current="page"' : ""}>${y}</a>`).join("");
+    }
+
+    fetch("birds.json")
+      .then((res) => res.json())
+      .then((d) => { data = d; show(); })
+      .catch(() => { document.getElementById("lead").textContent = "Kunde inte läsa fåglarna."; });
+    window.addEventListener("hashchange", () => { show(); window.scrollTo(0, 0); });
+  </script>
+</body>
+</html>

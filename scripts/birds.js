@@ -19,12 +19,13 @@ const observations = fs
   .map((line) => line.trim())
   .filter((line) => line && !line.startsWith("#"))
   .map((line, i) => {
-    const [date, name, place] = line.split(";").map((s) => s.trim());
+    // Fjärde fältet (valfritt) är ett eget foto, t.ex. foton/2026-11-28-rodhake-x7k2.jpg
+    const [date, name, place, photo] = line.split(";").map((s) => s.trim());
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !name) {
-      console.log(`  Hoppar över rad som inte ser ut som "datum; art; plats": ${line}`);
+      console.log(`  Hoppar över rad som inte ser ut som "datum; art; plats; foto": ${line}`);
       return null;
     }
-    return { date, name, place: place || null };
+    return { date, name, place: place || null, photo: photo || null };
   })
   .filter(Boolean);
 

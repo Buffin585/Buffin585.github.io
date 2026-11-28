@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lägg till fågel – Duomilia</title>
+  <meta name="robots" content="noindex">
+  <style>
+    :root {
+      --bg: #1c1714;
+      --card: #26201c;
+      --field: #1c1714;
+      --text: #f6f1ec;
+      --muted: rgba(246, 241, 236, 0.62);
+      --border: rgba(255, 255, 255, 0.14);
+      --accent: #ffa25c;
+      --ok: #7fd18b;
+      --err: #ff8a80;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      line-height: 1.45;
+    }
+    main { max-width: 520px; margin: 0 auto; padding: 24px 16px 64px; }
+    .back { color: var(--muted); text-decoration: none; font-size: 0.9rem; }
+    .back:hover { color: var(--accent); }
+    h1 { font-size: 1.9rem; margin: 12px 0 20px; letter-spacing: -0.02em; }
+    .box { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px; margin-bottom: 18px; }
+    .box h2 { margin: 0 0 8px; font-size: 1.05rem; }
+    .box p, .box ol { margin: 0 0 12px; color: var(--muted); font-size: 0.9rem; }
+    .box ol { padding-left: 20px; }
+    .box a { color: var(--accent); }
+    label { display: block; font-weight: 600; font-size: 0.9rem; margin: 16px 0 6px; }
+    label:first-child { margin-top: 0; }
+    .opt { color: var(--muted); font-weight: 400; }
+    input[type="text"], input[type="date"], input[type="password"] {
+      width: 100%;
+      font: inherit;
+      font-size: 16px; /* 16px hindrar iPhone från att zooma in */
+      padding: 11px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--field);
+      color: var(--text);
+      color-scheme: dark;
+    }
+    input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+    .photo-pick {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 120px;
+      border: 1px dashed var(--border);
+      border-radius: 9px;
+      color: var(--muted);
+      cursor: pointer;
+      overflow: hidden;
+      text-align: center;
+      padding: 10px;
+    }
+    .photo-pick img { max-width: 100%; max-height: 320px; border-radius: 6px; display: block; }
+    #photo { display: none; }
+    .row { display: flex; gap: 10px; align-items: center; margin-top: 8px; }
+    .link-btn { background: none; border: 0; padding: 0; color: var(--accent); font: inherit; font-size: 0.85rem; cursor: pointer; }
+    button.primary {
+      width: 100%;
+      margin-top: 22px;
+      padding: 14px;
+      font: inherit;
+      font-weight: 700;
+      font-size: 1rem;
+      border: 0;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #1c1714;
+      cursor: pointer;
+    }
+    button.primary:disabled { opacity: 0.6; cursor: wait; }
+    .hint { color: var(--muted); font-size: 0.8rem; margin-top: 6px; }
+    #status { margin-top: 16px; font-size: 0.95rem; min-height: 1.4em; }
+    #status.ok { color: var(--ok); }
+    #status.err { color: var(--err); }
+    #status a { color: inherit; }
+    .footer { margin-top: 28px; text-align: center; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <main>
+    <a class="back" href="/faglar/">← Fågelskådning</a>
+    <h1>Lägg till fågel</h1>
+
+    <!-- Visas första gången på en ny enhet -->
+    <section class="box" id="token-box" hidden>
+      <h2>Första gången på den här enheten</h2>
+      <p>Formuläret sparar direkt i ditt GitHub-repo och behöver därför en nyckel. Den sparas bara i den här webbläsaren.</p>
+      <ol>
+        <li>Öppna <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub → ny fine-grained token</a>.</li>
+        <li>Namn: <em>Fågelformulär</em>. Giltighet: 1 år.</li>
+        <li>Repository access: <em>Only select repositories</em> → <em>Buffin585.github.io</em>.</li>
+        <li>Permissions → Contents: <em>Read and write</em>.</li>
+        <li>Generate token, kopiera och klistra in här:</li>
+      </ol>
+      <label for="token">GitHub-nyckel</label>
+      <input type="password" id="token" autocomplete="off" placeholder="github_pat_…">
+      <button class="primary" id="save-token" type="button">Spara nyckeln</button>
+      <p id="token-status" class="hint"></p>
+    </section>
+
+    <form class="box" id="form" hidden>
+      <label for="species">Art</label>
+      <input type="text" id="species" list="species-list" autocomplete="off" placeholder="Börja skriva, t.ex. rödhake" required>
+      <datalist id="species-list"></datalist>
+
+      <label for="date">Datum</label>
+      <input type="date" id="date" required>
+
+      <label for="place">Plats <span class="opt">(valfritt)</span></label>
+      <input type="text" id="place" placeholder="t.ex. Hagaparken">
+
+      <label for="photo">Eget foto <span class="opt">(valfritt)</span></label>
+      <div class="photo-pick" id="photo-pick" role="button" tabindex="0">📷 Ta eller välj ett foto</div>
+      <input type="file" id="photo" accept="image/*">
+      <div class="row" id="photo-actions" hidden>
+        <button type="button" class="link-btn" id="photo-remove">Ta bort fotot</button>
+      </div>
+      <p class="hint">Fotot förminskas och platsinformationen (GPS) tas bort innan det laddas upp.</p>
+
+      <button class="primary" id="submit" type="submit">Spara</button>
+      <p id="status" role="status"></p>
+    </form>
+
+    <p class="footer"><button type="button" class="link-btn" id="forget" hidden>Glöm nyckeln på den här enheten</button></p>
+  </main>
+
+  <script>
+    // Sparar en observation i GitHub-repot via GitHubs API:
+    //  1. (om foto) laddar upp fotot till faglar/foton/
+    //  2. lägger till en rad i faglar/observationer.txt
+    // Sedan kör Actionen "Uppdatera fåglar" och sajten byggs om (1–2 min).
+    const REPO = "Buffin585/Buffin585.github.io";
+    const LIST = "faglar/observationer.txt";
+    const MAX_SIDE = 1600; // fotots längsta sida i pixlar
+    const $ = (id) => document.getElementById(id);
+
+    // ---------- Nyckeln (sparas bara i den här webbläsaren) ----------
+    const store = {
+      get() { try { return localStorage.getItem("gh-token"); } catch { return null; } },
+      set(v) { try { localStorage.setItem("gh-token", v); } catch {} },
+      clear() { try { localStorage.removeItem("gh-token"); } catch {} },
+    };
+    let token = store.get();
+
+    function showForm() {
+      $("token-box").hidden = !!token;
+      $("form").hidden = !token;
+      $("forget").hidden = !token;
+    }
+
+    async function github(path, options = {}) {
+      const res = await fetch(`https://api.github.com/repos/${REPO}${path}`, {
+        ...options,
+        headers: { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json", ...options.headers },
+      });
+      if (!res.ok) {
+        const msg = res.status === 401 ? "nyckeln fungerar inte (fel eller utgången)"
+          : res.status === 403 || res.status === 404 ? "nyckeln saknar skrivrätt till repot"
+          : `GitHub svarade ${res.status}`;
+        throw Object.assign(new Error(msg), { status: res.status });
+      }
+      return res.json();
+    }
+
+    $("save-token").addEventListener("click", async () => {
+      const value = $("token").value.trim();
+      if (!value) return;
+      token = value;
+      $("token-status").textContent = "Kontrollerar…";
+      try {
+        const repo = await github("");
+        if (!repo.permissions?.push) throw new Error("nyckeln saknar skrivrätt till repot");
+        store.set(token);
+        $("token").value = "";
+        showForm();
+      } catch (err) {
+        token = null;
+        $("token-status").textContent = `Det gick inte: ${err.message}.`;
+      }
+    });
+
+    $("forget").addEventListener("click", () => {
+      store.clear();
+      token = null;
+      showForm();
+    });
+
+    // ---------- Artförslag från iNaturalist (svenska namn) ----------
+    let timer;
+    $("species").addEventListener("input", (e) => {
+      clearTimeout(timer);
+      const q = e.target.value.trim();
+      if (q.length < 2) return;
+      timer = setTimeout(async () => {
+        const params = new URLSearchParams({ q, locale: "sv", taxon_id: "3", rank: "species", per_page: "8" }); // 3 = fåglar
+        try {
+          const { results } = await (await fetch(`https://api.inaturalist.org/v1/taxa/autocomplete?${params}`)).json();
+          $("species-list").innerHTML = results
+            .filter((t) => t.preferred_common_name)
+            .map((t) => `<option value="${t.preferred_common_name.replace(/"/g, "")}">${t.name}</option>`)
+            .join("");
+        } catch {}
+      }, 250);
+    });
+
+    // ---------- Datum: i dag, eller fotots datum ----------
+    const today = () => new Date().toLocaleDateString("sv-SE"); // 2026-11-28
+    $("date").value = today();
+
+    // Letar efter "2026:11:28 14:03:22" (kamerans datum) i början av filen
+    async function photoDate(file) {
+      const text = new TextDecoder("latin1").decode(await file.slice(0, 256 * 1024).arrayBuffer());
+      const m = text.match(/(20\d{2}):(\d{2}):(\d{2}) \d{2}:\d{2}:\d{2}/);
+      return m ? `${m[1]}-${m[2]}-${m[3]}` : null;
+    }
+
+    // ---------- Foto: förminska i webbläsaren ----------
+    let photoBlob = null;
+
+    async function shrink(file) {
+      const img = await createImageBitmap(file, { imageOrientation: "from-image" });
+      const scale = Math.min(1, MAX_SIDE / Math.max(img.width, img.height));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(img.width * scale);
+      canvas.height = Math.round(img.height * scale);
+      canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+      // En ny JPEG från canvas har ingen EXIF, alltså ingen GPS-position
+      return new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.85));
+    }
+
+    $("photo-pick").addEventListener("click", () => $("photo").click());
+    $("photo-pick").addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") $("photo").click(); });
+    $("photo").addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      $("photo-pick").textContent = "Förbereder fotot…";
+      try {
+        const d = await photoDate(file);
+        if (d) $("date").value = d;
+        photoBlob = await shrink(file);
+        $("photo-pick").innerHTML = `<img src="${URL.createObjectURL(photoBlob)}" alt="Ditt foto">`;
+        $("photo-actions").hidden = false;
+      } catch {
+        photoBlob = null;
+        $("photo-pick").textContent = "Kunde inte läsa fotot – prova ett annat";
+      }
+    });
+    $("photo-remove").addEventListener("click", () => {
+      photoBlob = null;
+      $("photo").value = "";
+      $("photo-pick").textContent = "📷 Ta eller välj ett foto";
+      $("photo-actions").hidden = true;
+    });
+
+    // ---------- Spara ----------
+    const toBase64 = (blob) => new Promise((resolve) => {
+      const r = new FileReader();
+      r.onload = () => resolve(r.result.split(",")[1]);
+      r.readAsDataURL(blob);
+    });
+    const utf8ToBase64 = (s) => btoa(String.fromCharCode(...new TextEncoder().encode(s)));
+    const base64ToUtf8 = (b) => new TextDecoder().decode(Uint8Array.from(atob(b.replace(/\n/g, "")), (c) => c.charCodeAt(0)));
+    // "Göktyta i ek" → "goktyta-i-ek"
+    const slug = (s) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    const clean = (s) => s.replace(/[;\n\r]/g, ",").trim(); // ; skiljer fälten åt i listan
+
+    function status(text, kind = "") {
+      $("status").className = kind;
+      $("status").innerHTML = text;
+    }
+
+    $("form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const name = clean($("species").value);
+      const date = $("date").value;
+      const place = clean($("place").value);
+      if (!name || !date) return;
+
+      $("submit").disabled = true;
+      try {
+        // 1. Fotot
+        let photoPath = "";
+        if (photoBlob) {
+          status("Laddar upp fotot…");
+          photoPath = `foton/${date}-${slug(name)}-${Math.random().toString(36).slice(2, 6)}.jpg`;
+          await github(`/contents/faglar/${photoPath}`, {
+            method: "PUT",
+            body: JSON.stringify({ message: `Fåglar: foto av ${name.toLowerCase()}`, content: await toBase64(photoBlob) }),
+          });
+        }
+
+        // 2. Raden i listan (försök igen om filen hann ändras samtidigt)
+        status("Sparar…");
+        const line = [date, name, place, photoPath].join("; ").replace(/(; )+$/, "");
+        for (let attempt = 1; ; attempt++) {
+          const file = await github(`/contents/${LIST}?ref=main&t=${Date.now()}`);
+          const text = base64ToUtf8(file.content).replace(/\n*$/, "\n") + line + "\n";
+          try {
+            await github(`/contents/${LIST}`, {
+              method: "PUT",
+              body: JSON.stringify({ message: `Fåglar: ${name.toLowerCase()} ${date}`, content: utf8ToBase64(text), sha: file.sha }),
+            });
+            break;
+          } catch (err) {
+            if (err.status !== 409 || attempt >= 3) throw err;
+          }
+        }
+
+        status(`✓ ${name} är sparad! Den syns på <a href="/faglar/">fågelsidan</a> om 1–2 minuter.`, "ok");
+        $("form").reset();
+        $("date").value = today();
+        $("photo-remove").click();
+        $("species-list").innerHTML = "";
+      } catch (err) {
+        status(`Det gick inte att spara: ${err.message}.`, "err");
+        if (err.status === 401) { store.clear(); token = null; showForm(); }
+      } finally {
+        $("submit").disabled = false;
+      }
+    });
+
+    showForm();
+  </script>
+</body>
+</html>

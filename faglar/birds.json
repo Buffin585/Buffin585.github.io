@@ -136,66 +136,77 @@
    "date": "2026-11-28",
    "name": "Rödhake",
    "place": "Hagaparken",
+   "photo": null,
    "species": "rödhake"
   },
   {
    "date": "2026-11-28",
    "name": "Talgoxe",
    "place": "Hagaparken",
+   "photo": null,
    "species": "talgoxe"
   },
   {
    "date": "2026-11-28",
    "name": "Blåmes",
    "place": "Hagaparken",
+   "photo": null,
    "species": "blåmes"
   },
   {
    "date": "2026-10-11",
    "name": "Havsörn",
    "place": "Tåkern",
+   "photo": null,
    "species": "havsörn"
   },
   {
    "date": "2026-06-02",
    "name": "Göktyta",
    "place": null,
+   "photo": null,
    "species": "göktyta"
   },
   {
    "date": "2026-04-19",
    "name": "Trana",
    "place": "Hornborgasjön",
+   "photo": null,
    "species": "trana"
   },
   {
    "date": "2026-03-08",
    "name": "Sånglärka",
    "place": "Uppsalaslätten",
+   "photo": null,
    "species": "sånglärka"
   },
   {
    "date": "2025-12-20",
    "name": "Domherre",
    "place": "Hagaparken",
+   "photo": null,
    "species": "domherre"
   },
   {
    "date": "2025-07-14",
    "name": "Fiskgjuse",
    "place": "Tåkern",
+   "photo": null,
    "species": "fiskgjuse"
   },
   {
    "date": "2025-05-01",
    "name": "Tofsvipa",
    "place": "Tåkern",
+   "photo": null,
    "species": "tofsvipa"
   },
   {
    "date": "2025-05-01",
    "name": "Trana",
    "place": "Hornborgasjön",
+   "photo": null,
    "species": "trana"
   }
  ]
