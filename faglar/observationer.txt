@@ -1,18 +1,5 @@
 # Mina fågelobservationer – en rad per fågel:  datum; art; plats; eget foto
 # Plats och foto kan utelämnas. Rader som börjar med # hoppas över.
 # Enklast är att lägga till fåglar via formuläret på duomilia.se/faglar/ny/
-# Efter ändring: kör  node scripts/birds.js  (hämtar bild och fakta för nya arter)
-#
-# EXEMPEL – byt ut mot dina egna fåglar.
-2025-05-01; Tofsvipa; Tåkern
-2025-05-01; Trana; Hornborgasjön
-2025-07-14; Fiskgjuse; Tåkern
-2025-12-20; Domherre; Hagaparken
-2026-03-08; Sånglärka; Uppsalaslätten
-2026-04-19; Trana; Hornborgasjön
-2026-06-02; Göktyta
-2026-10-11; Havsörn; Tåkern
-2026-11-28; Rödhake; Hagaparken
-2026-11-28; Talgoxe; Hagaparken
-2026-11-28; Blåmes; Hagaparken
+# Ändras filen här körs Actionen "Uppdatera fåglar" automatiskt.
 2024-05-29; Mandarinand; Hagaparken; foton/2024-05-29-mandarinand-bagm.jpg

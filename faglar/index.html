@@ -182,9 +182,9 @@
 
       document.title = `Fågelskådning ${year} – Duomilia`;
       document.getElementById("lead").innerHTML =
-        `${year}: <strong>${list.length} arter</strong>` +
-        (newThisYear ? ` · ${newThisYear} nya` : "") +
-        ` · Livslista: ${lifeList} arter`;
+        `${year}: <strong>${list.length} ${list.length === 1 ? "art" : "arter"}</strong>` +
+        (newThisYear ? ` · ${newThisYear} ${newThisYear === 1 ? "ny" : "nya"}` : "") +
+        ` · Livslista: ${lifeList} ${lifeList === 1 ? "art" : "arter"}`;
 
       document.getElementById("grid").innerHTML = list.map((s) => {
         const sp = data.species[s.species];
