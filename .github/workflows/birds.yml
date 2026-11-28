@@ -1,0 +1,51 @@
+# När fågellistan ändras (t.ex. från formuläret på /faglar/ny/):
+# kör scripts/birds.js så att nya arter får namn, bild och fakta,
+# spara birds.json och be GitHub Pages bygga om sajten.
+name: Uppdatera fåglar
+
+on:
+  push:
+    branches: [main]
+    paths: ["faglar/observationer.txt", "scripts/birds.js"]
+  workflow_dispatch: # går att köra för hand under Actions-fliken
+
+permissions:
+  contents: write # för att committa birds.json
+  pages: write # för att be Pages bygga om
+
+# Två fåglar sparade tätt efter varandra ska inte krocka
+concurrency:
+  group: birds
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Hämta fakta och bilder för nya arter
+        run: node scripts/birds.js
+
+      - name: Spara birds.json
+        run: |
+          if git diff --quiet faglar/birds.json; then
+            echo "Inget nytt att spara"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add faglar/birds.json
+          git commit -m "Fåglar: uppdatera birds.json"
+          git pull --rebase
+          git push
+
+      - name: Bygg om sajten
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${{ github.repository }}/pages/builds" --silent || echo "Pages bygger ändå vid nästa push"
