@@ -129,6 +129,19 @@
     "text": "Blåmes är en fågelart inom ordningen tättingar i familjen mesar. Den lilla fågeln är med sin blågula fjäderdräkt rätt enkel att känna igen och mycket vanlig i stora delar av Europa. Blåmesens habitat är löv- och blandskog, men den återfinns också i parker och trädgårdar. Utöver Europa förekommer den i angränsande delar av Asien. Populationen i Nordafrika och på Kanarieöarna har tidigare kategoriserats som en underart till blåmesen, men betraktas idag oftast som den egna arten koboltmes.",
     "url": "https://sv.wikipedia.org/wiki/Bl%C3%A5mes"
    }
+  },
+  "mandarinand": {
+   "name": "Mandarinand",
+   "latin": "Aix galericulata",
+   "inat": "https://www.inaturalist.org/taxa/7106",
+   "photo": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/171955255/medium.jpg",
+    "credit": "(c) Alexis Lours, some rights reserved (CC BY), uploaded by Alexis Lours"
+   },
+   "wiki": {
+    "text": "Mandarinand är en fågelart inom familjen änder från Östasien. Dess fjäderdräkt har gjort den populär som prydnadsfågel i fågeldammar i parker och i zoologiska trädgårdar även i länder utanför dess naturliga utbredningsområde.",
+    "url": "https://sv.wikipedia.org/wiki/Mandarinand"
+   }
   }
  },
  "observations": [
@@ -208,6 +221,13 @@
    "place": "Hornborgasjön",
    "photo": null,
    "species": "trana"
+  },
+  {
+   "date": "2024-05-29",
+   "name": "Mandarinand",
+   "place": "Hagaparken",
+   "photo": "foton/2024-05-29-mandarinand-bagm.jpg",
+   "species": "mandarinand"
   }
  ]
 }
