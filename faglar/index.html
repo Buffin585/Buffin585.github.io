@@ -218,7 +218,8 @@
         `<a href="#${y}"${y === year ? ' aria-current="page"' : ""}>${y}</a>`).join("");
     }
 
-    fetch("birds.json")
+    // no-cache: fråga alltid servern, så att nysparade fåglar syns direkt
+    fetch("birds.json", { cache: "no-cache" })
       .then((res) => res.json())
       .then((d) => { data = d; show(); })
       .catch(() => { document.getElementById("lead").textContent = "Kunde inte läsa fåglarna."; });
