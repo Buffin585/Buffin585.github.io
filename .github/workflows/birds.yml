@@ -34,7 +34,8 @@ jobs:
 
       - name: Spara birds.json
         run: |
-          if git diff --quiet faglar/birds.json; then
+          # status ser även helt nya filer (det gör inte git diff)
+          if [ -z "$(git status --porcelain faglar/birds.json)" ]; then
             echo "Inget nytt att spara"
             exit 0
           fi
