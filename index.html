@@ -57,7 +57,28 @@
       -webkit-backdrop-filter: blur(10px);
       transition: background 0.15s, border-color 0.15s, transform 0.15s;
     }
-    a.card + a.card { margin-top: 12px; }
+    .card + .card { margin-top: 12px; }
+    /* Kommande projekt: samma kort men nedtonat och inte klickbart */
+    .card.soon {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 18px 20px;
+      background: var(--card);
+      border: 1px dashed var(--border);
+      border-radius: 14px;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      opacity: 0.75;
+    }
+    .badge {
+      font-size: 0.75rem;
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      white-space: nowrap;
+    }
     a.card:hover { background: var(--card-hover); border-color: var(--accent); transform: translateY(-1px); }
     .name { font-weight: 600; }
     .desc { display: block; font-size: 0.9rem; color: var(--muted); }
@@ -86,6 +107,14 @@
       </span>
       <span class="arrow">→</span>
     </a>
+    <!-- Kommande projekt: ingen länk än -->
+    <div class="card soon">
+      <span>
+        <span class="name">Fågelskådning</span>
+        <span class="desc">Under utveckling</span>
+      </span>
+      <span class="badge">Kommer snart</span>
+    </div>
   </main>
 </body>
 </html>
