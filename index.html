@@ -57,6 +57,7 @@
       -webkit-backdrop-filter: blur(10px);
       transition: background 0.15s, border-color 0.15s, transform 0.15s;
     }
+    a.card + a.card { margin-top: 12px; }
     a.card:hover { background: var(--card-hover); border-color: var(--accent); transform: translateY(-1px); }
     .name { font-weight: 600; }
     .desc { display: block; font-size: 0.9rem; color: var(--muted); }
@@ -75,6 +76,13 @@
       <span>
         <span class="name">SportHQ</span>
         <span class="desc">Min träning, hämtad från Strava</span>
+      </span>
+      <span class="arrow">→</span>
+    </a>
+    <a class="card" href="/bocker/">
+      <span>
+        <span class="name">Mina böcker</span>
+        <span class="desc">Det jag läst, år för år</span>
       </span>
       <span class="arrow">→</span>
     </a>

@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mina böcker – Duomilia</title>
+  <meta name="description" content="Böcker jag läst, år för år">
+  <style>
+    :root {
+      --bg: #1c1714;
+      --card: #26201c;
+      --text: #f6f1ec;
+      --muted: rgba(246, 241, 236, 0.62);
+      --border: rgba(255, 255, 255, 0.1);
+      --accent: #ffa25c;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      line-height: 1.4;
+    }
+    main { max-width: 1100px; margin: 0 auto; padding: 24px 16px 64px; }
+    .back { color: var(--muted); text-decoration: none; font-size: 0.9rem; }
+    .back:hover { color: var(--accent); }
+    h1 { font-size: 2.2rem; margin: 12px 0 4px; letter-spacing: -0.02em; }
+    .lead { margin: 0 0 28px; color: var(--muted); }
+    .lead strong { color: var(--accent); }
+
+    /* Omslagen i ett rutnät, som böcker utlagda på ett bord */
+    .shelf {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 32px 22px;
+    }
+    .book a { color: inherit; text-decoration: none; display: block; }
+    .cover {
+      width: 100%;
+      aspect-ratio: 2 / 3;
+      object-fit: cover;
+      border-radius: 4px;
+      background: var(--card);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+      transition: transform 0.15s;
+      display: block;
+    }
+    .book a:hover .cover { transform: translateY(-3px); }
+    .book a:hover .title { color: var(--accent); }
+    /* Om omslag saknas: titeln på en tom bok */
+    .no-cover {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      text-align: center;
+      font-weight: 600;
+      border: 1px solid var(--border);
+    }
+
+    /* Kort text under boken: titel, författare, utgiven, betyg, genre */
+    .info { margin-top: 10px; font-size: 0.82rem; }
+    .title { font-weight: 700; font-size: 0.92rem; line-height: 1.25; }
+    .author, .meta { color: var(--muted); }
+    .series { color: var(--muted); font-style: italic; }
+    .stars { color: var(--accent); letter-spacing: 1px; }
+    .avg { color: var(--muted); }
+
+    .years { margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--border); }
+    .years h2 { font-size: 1rem; color: var(--muted); font-weight: 600; margin: 0 0 10px; }
+    .years nav { display: flex; flex-wrap: wrap; gap: 8px; }
+    .years a {
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      color: var(--text);
+      text-decoration: none;
+      font-variant-numeric: tabular-nums;
+    }
+    .years a:hover { border-color: var(--accent); }
+    .years a[aria-current] { background: var(--accent); border-color: var(--accent); color: #1c1714; font-weight: 700; }
+
+    @media (max-width: 520px) {
+      h1 { font-size: 1.8rem; }
+      .shelf { grid-template-columns: repeat(2, 1fr); gap: 24px 14px; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <a class="back" href="/">← Duomilia</a>
+    <h1>Mina böcker</h1>
+    <p class="lead" id="lead">Laddar…</p>
+    <ul class="shelf" id="shelf"></ul>
+    <section class="years">
+      <h2>Andra år</h2>
+      <nav id="years"></nav>
+    </section>
+  </main>
+
+  <script>
+    // Böckerna kommer från books.json (skapas av scripts/books.js).
+    // Vilket år som visas står efter # i adressen, t.ex. /bocker/#2025.
+    const nf = (n, d) => n.toLocaleString("sv-SE", { minimumFractionDigits: d, maximumFractionDigits: d });
+    const stars = (n) => "★".repeat(n) + "☆".repeat(5 - n);
+    const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+    let books = [];
+
+    function show() {
+      const years = [...new Set(books.map((b) => b.year))].sort((a, b) => b - a);
+      const year = Number(location.hash.slice(1)) || years[0];
+      const list = books.filter((b) => b.year === year);
+
+      document.title = `Mina böcker ${year} – Duomilia`;
+      document.getElementById("lead").innerHTML =
+        `Lästa ${year}: <strong>${list.length} ${list.length === 1 ? "bok" : "böcker"}</strong>`;
+
+      document.getElementById("shelf").innerHTML = list.map((b) => `
+        <li class="book">
+          <a href="https://www.goodreads.com/book/show/${esc(b.id)}" target="_blank" rel="noopener" title="${esc(b.fullTitle)}">
+            ${b.cover
+              ? `<img class="cover" src="${esc(b.cover)}" alt="Omslag: ${esc(b.title)}" loading="lazy">`
+              : `<div class="cover no-cover">${esc(b.title)}</div>`}
+            <div class="info">
+              <div class="title">${esc(b.title)}</div>
+              ${b.series ? `<div class="series">${esc(b.series)}</div>` : ""}
+              <div class="author">${esc(b.author)}</div>
+              ${b.published ? `<div class="meta">Utgiven ${b.published}</div>` : ""}
+              <div>
+                ${b.rating ? `<span class="stars" aria-label="Mitt betyg ${b.rating} av 5">${stars(b.rating)}</span>` : ""}
+                ${b.avg ? `<span class="avg" title="Snittbetyg på Goodreads">(${nf(b.avg, 2)})</span>` : ""}
+              </div>
+              ${b.genres?.length ? `<div class="meta">${b.genres.map(esc).join(" · ")}</div>` : ""}
+            </div>
+          </a>
+        </li>`).join("");
+
+      document.getElementById("years").innerHTML = years.map((y) =>
+        `<a href="#${y}"${y === year ? ' aria-current="page"' : ""}>${y}</a>`).join("");
+      window.scrollTo(0, 0);
+    }
+
+    fetch("books.json")
+      .then((res) => res.json())
+      .then((data) => { books = data; show(); })
+      .catch(() => { document.getElementById("lead").textContent = "Kunde inte läsa böckerna."; });
+    window.addEventListener("hashchange", show);
+  </script>
+</body>
+</html>
