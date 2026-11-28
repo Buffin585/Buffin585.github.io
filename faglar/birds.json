@@ -1,0 +1,202 @@
+{
+ "species": {
+  "tofsvipa": {
+   "name": "Tofsvipa",
+   "latin": "Vanellus vanellus",
+   "inat": "https://www.inaturalist.org/taxa/4857",
+   "photo": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/82657913/medium.jpeg",
+    "credit": "(c) Roy Lowry, some rights reserved (CC BY), uploaded by Roy Lowry"
+   },
+   "wiki": {
+    "text": "Tofsvipa är en vadarfågel som tillhör familjen pipare och häckar över stora delar av tempererade Eurasien. Merparten är flyttfåglar som övervintrar så långt söderut som norra Afrika, norra Indien, Pakistan och sydöstra Kina. Den flyttar främst dagtid och ofta i stora flockar. Häckningspopulationen i låglandsområden i västligaste Europa är stannfåglar.",
+    "url": "https://sv.wikipedia.org/wiki/Tofsvipa"
+   }
+  },
+  "trana": {
+   "name": "Trana",
+   "latin": "Grus grus",
+   "inat": "https://www.inaturalist.org/taxa/41",
+   "photo": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/187719701/medium.jpg",
+    "credit": "(c) Blondinrikard Fröberg, some rights reserved (CC BY)"
+   },
+   "wiki": {
+    "text": "Trana är en fågel i familjen tranor (Gruidae) i ordningen tran- och rallfåglar (Gruiformes). Tranan är en stor långbent och långhalsad flyttfågel som häckar från Skandinavien och Östeuropa österut till norra Kina och östra Ryssland. På väg till sina häckningsplatser på våren uppsöker den specifikt utvalda lekplatser där den genomför en spektakulär parningsdans. Tranan har ett mycket stort utbredningsområde, en stor global population och kategoriseras som livskraftig av IUCN. Tranan förekommer i många myter, folkloristiska berättelser och som symbol.",
+    "url": "https://sv.wikipedia.org/wiki/Trana"
+   }
+  },
+  "fiskgjuse": {
+   "name": "Fiskgjuse",
+   "latin": "Pandion haliaetus",
+   "inat": "https://www.inaturalist.org/taxa/116999",
+   "photo": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/148993379/medium.jpg",
+    "credit": "no rights reserved, uploaded by Glenn Berry"
+   },
+   "wiki": {
+    "text": "Fiskgjuse är en hökfågel i familjen fiskgjusar (Pandionidae). Den lever uteslutande av fisk som den tar i vattenytan. Fiskgjusen är en av världens mest spridda hökfåglar. Den tros öka i antal och beståndet anses livskraftigt.",
+    "url": "https://sv.wikipedia.org/wiki/Fiskgjuse"
+   }
+  },
+  "domherre": {
+   "name": "Domherre",
+   "latin": "Pyrrhula pyrrhula",
+   "inat": "https://www.inaturalist.org/taxa/9462",
+   "photo": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/112027404/medium.jpeg",
+    "credit": "(c) Andrew Bazdyrev, some rights reserved (CC BY), uploaded by Andrew Bazdyrev"
+   },
+   "wiki": {
+    "text": "Domherre är en stor och kraftig fink som förekommer i Europa och Asien, inklusive Kamtjatka och Japan. Den lever främst i barrskog från lågland till bergsskogar, gärna i granplanteringar, men också i gles blandskog med små barrträd och rik undervegetation, eller i parker och trädgårdar. Födan består främst av frön, bär och knoppar. Domherren kategoriseras inte som hotad.",
+    "url": "https://sv.wikipedia.org/wiki/Domherre"
+   }
+  },
+  "sånglärka": {
+   "name": "Sånglärka",
+   "latin": "Alauda arvensis",
+   "inat": "https://www.inaturalist.org/taxa/7347",
+   "photo": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/7408707/medium.jpeg",
+    "credit": "(c) Ani Sarkisyan, some rights reserved (CC BY), uploaded by Ani Sarkisyan"
+   },
+   "wiki": {
+    "text": "Sånglärka är en fågel i familjen lärkor. Den förekommer främst i Eurasien och Nordafrika, men har även introducerats till Australien, Nya Zeeland, Hawaii och Nordamerika, dit den också har spritt sig på naturlig väg. Fågeln är knuten till öppna landskap, ofta på och kring jordbruksmark, och livnär sig på insekter och frön. Den är känd för sin sång som den framför i spelflykt, och har på svenska tidigare ofta benämnts lärka.",
+    "url": "https://sv.wikipedia.org/wiki/S%C3%A5ngl%C3%A4rka"
+   }
+  },
+  "göktyta": {
+   "name": "Göktyta",
+   "latin": "Jynx torquilla",
+   "inat": "https://www.inaturalist.org/taxa/18448",
+   "photo": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/105374707/medium.jpg",
+    "credit": "(c) Happy The Monk Singh, some rights reserved (CC BY-NC), uploaded by Happy The Monk Singh"
+   },
+   "wiki": {
+    "text": "Göktyta är en hackspett som främst häckar i tempererade regioner i Europa och Asien. Absoluta merparten är flyttfåglar som övervintrar i tropiska Afrika och södra Asien, från Iran till Indiska subkontinenten, men några är stannfåglar i nordvästra Afrika och på öar i Medelhavet.",
+    "url": "https://sv.wikipedia.org/wiki/G%C3%B6ktyta"
+   }
+  },
+  "havsörn": {
+   "name": "Havsörn",
+   "latin": "Haliaeetus albicilla",
+   "inat": "https://www.inaturalist.org/taxa/5309",
+   "photo": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/57394041/medium.jpg",
+    "credit": "(c) Алина Урусова, some rights reserved (CC BY), uploaded by Алина Урусова"
+   },
+   "wiki": {
+    "text": "Havsörn är en mycket stor rovfågel som häckar i norra Palearktis från Berings sund till Island, samt på Grönland.",
+    "url": "https://sv.wikipedia.org/wiki/Havs%C3%B6rn"
+   }
+  },
+  "rödhake": {
+   "name": "Rödhake",
+   "latin": "Erithacus rubecula",
+   "inat": "https://www.inaturalist.org/taxa/13094",
+   "photo": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/591732718/medium.jpg",
+    "credit": "(c) Arjan Haverkamp, some rights reserved (CC BY)"
+   },
+   "wiki": {
+    "text": "Rödhake är en fågel som återfinns över hela Sverige. Rödhaken är en liten, knubbig tätting, omkring 12,5–14 centimeter lång, med stort huvud och kort stjärt. Den har orangerött bröst och ansikte inramat med grå till brun ovansida och vitaktig buk. Könens fjäderdräkter är lika. Numera placeras rödhaken i familjen flugsnappare (Muscicapidae) i släktet Erithacus.",
+    "url": "https://sv.wikipedia.org/wiki/R%C3%B6dhake"
+   }
+  },
+  "talgoxe": {
+   "name": "Talgoxe",
+   "latin": "Parus major",
+   "inat": "https://www.inaturalist.org/taxa/203153",
+   "photo": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/248486891/medium.jpg",
+    "credit": "(c) William Stephens, some rights reserved (CC BY), uploaded by William Stephens"
+   },
+   "wiki": {
+    "text": "Talgoxe är en fågel inom ordningen tättingar och familjen mesar. Den är vanlig i hela Europa, västra, centrala och norra Asien och delar av Nordafrika och förekommer i alla sorters skogslandskap. Den är vanligen stannfågel och de flesta talgoxar flyttar inte förutom under extremt hårda vintrar. Talgoxen är den mest utbredda arten i släktet Parus och dess taxonomi är komplicerad och omdiskuterad. Den är nära släkt med asiatiska arten grå talgoxe som tidigare behandlades som del av talgoxen. Denna urskiljs dock numera vanligen som en egen art.",
+    "url": "https://sv.wikipedia.org/wiki/Talgoxe"
+   }
+  },
+  "blåmes": {
+   "name": "Blåmes",
+   "latin": "Cyanistes caeruleus",
+   "inat": "https://www.inaturalist.org/taxa/144849",
+   "photo": {
+    "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/405357242/medium.jpg",
+    "credit": "(c) Bengt Nyman, some rights reserved (CC BY)"
+   },
+   "wiki": {
+    "text": "Blåmes är en fågelart inom ordningen tättingar i familjen mesar. Den lilla fågeln är med sin blågula fjäderdräkt rätt enkel att känna igen och mycket vanlig i stora delar av Europa. Blåmesens habitat är löv- och blandskog, men den återfinns också i parker och trädgårdar. Utöver Europa förekommer den i angränsande delar av Asien. Populationen i Nordafrika och på Kanarieöarna har tidigare kategoriserats som en underart till blåmesen, men betraktas idag oftast som den egna arten koboltmes.",
+    "url": "https://sv.wikipedia.org/wiki/Bl%C3%A5mes"
+   }
+  }
+ },
+ "observations": [
+  {
+   "date": "2026-11-28",
+   "name": "Rödhake",
+   "place": "Hagaparken",
+   "species": "rödhake"
+  },
+  {
+   "date": "2026-11-28",
+   "name": "Talgoxe",
+   "place": "Hagaparken",
+   "species": "talgoxe"
+  },
+  {
+   "date": "2026-11-28",
+   "name": "Blåmes",
+   "place": "Hagaparken",
+   "species": "blåmes"
+  },
+  {
+   "date": "2026-10-11",
+   "name": "Havsörn",
+   "place": "Tåkern",
+   "species": "havsörn"
+  },
+  {
+   "date": "2026-06-02",
+   "name": "Göktyta",
+   "place": null,
+   "species": "göktyta"
+  },
+  {
+   "date": "2026-04-19",
+   "name": "Trana",
+   "place": "Hornborgasjön",
+   "species": "trana"
+  },
+  {
+   "date": "2026-03-08",
+   "name": "Sånglärka",
+   "place": "Uppsalaslätten",
+   "species": "sånglärka"
+  },
+  {
+   "date": "2025-12-20",
+   "name": "Domherre",
+   "place": "Hagaparken",
+   "species": "domherre"
+  },
+  {
+   "date": "2025-07-14",
+   "name": "Fiskgjuse",
+   "place": "Tåkern",
+   "species": "fiskgjuse"
+  },
+  {
+   "date": "2025-05-01",
+   "name": "Tofsvipa",
+   "place": "Tåkern",
+   "species": "tofsvipa"
+  },
+  {
+   "date": "2025-05-01",
+   "name": "Trana",
+   "place": "Hornborgasjön",
+   "species": "trana"
+  }
+ ]
+}
