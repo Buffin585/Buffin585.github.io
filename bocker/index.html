@@ -26,7 +26,22 @@
     .back { color: var(--muted); text-decoration: none; font-size: 0.9rem; }
     .back:hover { color: var(--accent); }
     h1 { font-size: 2.2rem; margin: 12px 0 4px; letter-spacing: -0.02em; }
-    .lead { margin: 0 0 28px; color: var(--muted); }
+    .lead { margin: 0; color: var(--muted); }
+    .lead-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 0 0 28px; }
+    /* Knappen som sparar årets böcker som en bild för Instagram */
+    .export {
+      font: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--accent);
+      background: transparent;
+      color: var(--accent);
+      cursor: pointer;
+    }
+    .export:hover { background: var(--accent); color: #1c1714; }
+    .export:disabled { opacity: 0.6; cursor: wait; }
     .lead strong { color: var(--accent); }
 
     /* Omslagen i ett rutnät, som böcker utlagda på ett bord */
@@ -100,7 +115,10 @@
   <main>
     <a class="back" href="/">← Duomilia</a>
     <h1>Mina böcker</h1>
-    <p class="lead" id="lead">Laddar…</p>
+    <div class="lead-row">
+      <p class="lead" id="lead">Laddar…</p>
+      <button class="export" id="export" type="button" hidden>Spara som bild</button>
+    </div>
     <ul class="shelf" id="shelf"></ul>
     <section class="years">
       <h2>Andra år</h2>
@@ -121,6 +139,10 @@
       const years = [...new Set(books.map((b) => b.year))].sort((a, b) => b - a);
       const year = Number(location.hash.slice(1)) || years[0];
       const list = books.filter((b) => b.year === year);
+      // Används av "Spara som bild" (export.js)
+      window.shownYear = year;
+      window.shownBooks = list;
+      document.getElementById("export").hidden = list.length === 0;
 
       document.title = `Mina böcker ${year} – Duomilia`;
       document.getElementById("lead").innerHTML =
@@ -157,5 +179,6 @@
       .catch(() => { document.getElementById("lead").textContent = "Kunde inte läsa böckerna."; });
     window.addEventListener("hashchange", show);
   </script>
+  <script src="export.js"></script>
 </body>
 </html>
