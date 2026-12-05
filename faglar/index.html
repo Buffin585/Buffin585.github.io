@@ -40,7 +40,22 @@
     .add:hover { filter: brightness(1.08); }
     .credit.own { background: rgba(0, 0, 0, 0.65); color: #fff; font-weight: 600; }
     h1 { font-size: 2.2rem; margin: 12px 0 4px; letter-spacing: -0.02em; }
-    .lead { margin: 0 0 28px; color: var(--muted); }
+    .lead { margin: 0; color: var(--muted); }
+    .lead-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 0 0 28px; }
+    /* Knappen som sparar årets fåglar som en bild för Instagram */
+    .export {
+      font: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--accent);
+      background: transparent;
+      color: var(--accent);
+      cursor: pointer;
+    }
+    .export:hover { background: var(--accent); color: #1c1714; }
+    .export:disabled { opacity: 0.6; cursor: wait; }
     .lead strong { color: var(--accent); }
 
     .grid {
@@ -137,7 +152,10 @@
       <a class="add" href="/faglar/ny/">+ Lägg till fågel</a>
     </div>
     <h1>Fågelskådning</h1>
-    <p class="lead" id="lead">Laddar…</p>
+    <div class="lead-row">
+      <p class="lead" id="lead">Laddar…</p>
+      <button class="export" id="export" type="button" hidden>Spara som bild</button>
+    </div>
     <ul class="grid" id="grid"></ul>
     <section class="years">
       <h2>Andra år</h2>
@@ -184,6 +202,11 @@
       // Senast sedda arten först
       const list = [...perSpecies.values()].sort((a, b) => b.date.localeCompare(a.date));
       const lifeList = Object.keys(firstEver).length;
+
+      // Används av "Spara som bild" (export.js)
+      window.shownYear = year;
+      window.shownBirds = list.map((s) => ({ ...s, sp: data.species[s.species] }));
+      document.getElementById("export").hidden = list.length === 0;
       const newThisYear = list.filter((s) => firstEver[s.species] === s.date).length;
 
       document.title = `Fågelskådning ${year} – Duomilia`;
@@ -231,5 +254,7 @@
       .catch(() => { document.getElementById("lead").textContent = "Kunde inte läsa fåglarna."; });
     window.addEventListener("hashchange", () => { show(); window.scrollTo(0, 0); });
   </script>
+  <script src="/bildexport.js"></script>
+  <script src="export.js"></script>
 </body>
 </html>
