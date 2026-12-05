@@ -5,11 +5,13 @@
   const W = 1080;
   const H = 1350;
   const PAD = 64;            // marginal runt hela bilden
-  const TOP = 250;           // där omslagen börjar (rubriken ovanför)
+  const TOP = 236;           // där omslagen börjar (rubriken ovanför)
   const BOTTOM = H - 60;     // där omslagen slutar
   const GAP = 18;            // avstånd mellan omslagen
   const ACCENT = "#ffa25c";
   const TEXT = "#f6f1ec";
+  const MUTED = "rgba(246, 241, 236, 0.62)";
+  const LABEL = 0.46;        // höjd för titel (upp till två rader) + författare, i andel av omslagets bredd
   const FONT = 'system-ui, -apple-system, "Segoe UI", sans-serif';
 
   const button = document.getElementById("export");
@@ -33,14 +35,14 @@
     let best = null;
     for (let cols = 1; cols <= count; cols++) {
       const rows = Math.ceil(count / cols);
-      // Varje cell = omslag (2:3) + en rad för stjärnorna
+      // Varje cell = omslag (2:3) + text under (titel och författare)
       const fromWidth = (areaW - GAP * (cols - 1)) / cols;
-      const fromHeight = (areaH - GAP * (rows - 1)) / rows / (1.5 + 0.2);
+      const fromHeight = (areaH - GAP * (rows - 1)) / rows / (1.5 + LABEL);
       const coverW = Math.min(fromWidth, fromHeight);
       if (!best || coverW > best.coverW) best = { cols, rows, coverW };
     }
     best.coverH = best.coverW * 1.5;
-    best.starH = best.coverW * 0.2;
+    best.labelH = best.coverW * LABEL;
     return best;
   }
 
@@ -53,6 +55,35 @@
     ctx.arcTo(x, y + h, x, y, r);
     ctx.arcTo(x, y, x + w, y, r);
     ctx.closePath();
+  }
+
+  // Kortar av texten med "…" om den inte får plats på bredden
+  function fit(ctx, text, maxWidth) {
+    if (ctx.measureText(text).width <= maxWidth) return text;
+    let t = text;
+    while (t.length > 1 && ctx.measureText(t + "…").width > maxWidth) t = t.slice(0, -1);
+    return t.trimEnd() + "…";
+  }
+
+  // Delar upp texten på högst maxLines rader. Sista raden kortas med "…" vid behov.
+  function wrap(ctx, text, maxWidth, maxLines) {
+    const words = text.split(" ");
+    const lines = [];
+    let line = "";
+    for (let i = 0; i < words.length; i++) {
+      const test = line ? line + " " + words[i] : words[i];
+      if (ctx.measureText(test).width <= maxWidth || !line) {
+        line = test;
+      } else if (lines.length < maxLines - 1) {
+        lines.push(line);
+        line = words[i];
+      } else {
+        line = [line, ...words.slice(i)].join(" "); // resten kortas med "…" nedan
+        break;
+      }
+    }
+    lines.push(fit(ctx, line, maxWidth));
+    return lines;
   }
 
   // Ritar en bild så att den fyller rutan (som object-fit: cover)
@@ -119,7 +150,7 @@
     // Omslagen
     const L = layout(books.length);
     const gridW = L.cols * L.coverW + (L.cols - 1) * GAP;
-    const gridH = L.rows * (L.coverH + L.starH) + (L.rows - 1) * GAP;
+    const gridH = L.rows * (L.coverH + L.labelH) + (L.rows - 1) * GAP;
     const left = (W - gridW) / 2;
     const top = TOP + (BOTTOM - TOP - gridH) / 2;
     const covers = await Promise.all(books.map((b) => loadImage(b.cover, true)));
@@ -128,7 +159,7 @@
       const col = i % L.cols;
       const row = Math.floor(i / L.cols);
       const x = left + col * (L.coverW + GAP);
-      const y = top + row * (L.coverH + L.starH + GAP);
+      const y = top + row * (L.coverH + L.labelH + GAP);
       const r = Math.max(3, L.coverW * 0.025);
 
       // Skugga under boken
@@ -148,13 +179,16 @@
       else drawPlaceholder(ctx, b.title, x, y, L.coverW, L.coverH);
       ctx.restore();
 
-      // Mitt betyg i stjärnor
-      if (b.rating && L.coverW >= 60) {
-        ctx.textAlign = "center";
-        ctx.fillStyle = ACCENT;
-        ctx.font = `${L.starH * 0.62}px ${FONT}`;
-        ctx.fillText("★".repeat(b.rating) + "☆".repeat(5 - b.rating), x + L.coverW / 2, y + L.coverH + L.starH * 0.75);
-      }
+      // Titel och författare under omslaget
+      ctx.textAlign = "center";
+      const size = Math.max(11, L.coverW * 0.105);
+      ctx.fillStyle = TEXT;
+      ctx.font = `700 ${size}px ${FONT}`;
+      const titleLines = wrap(ctx, b.title, L.coverW, 2);
+      titleLines.forEach((t, n) => ctx.fillText(t, x + L.coverW / 2, y + L.coverH + size * (1.45 + n * 1.2)));
+      ctx.fillStyle = MUTED;
+      ctx.font = `500 ${size * 0.9}px ${FONT}`;
+      ctx.fillText(fit(ctx, b.author, L.coverW), x + L.coverW / 2, y + L.coverH + size * (2.65 + (titleLines.length - 1) * 1.2));
     });
 
     return new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.92));
