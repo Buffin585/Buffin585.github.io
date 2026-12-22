@@ -1,0 +1,49 @@
+# Varje timme: hämta veckans löpning från Strava, spara week.json
+# och be GitHub Pages bygga om sajten.
+name: Uppdatera veckans löpning
+
+on:
+  schedule:
+    # 7 minuter över varje timme (GitHub har ofta kö vid hel timme)
+    - cron: "7 * * * *"
+  workflow_dispatch: # går att köra för hand under Actions-fliken
+
+permissions:
+  contents: write # för att committa week.json
+  pages: write # för att be Pages bygga om
+
+concurrency:
+  group: week
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Hämta veckans löpning från Strava
+        run: node scripts/week.js
+        env:
+          STRAVA_CLIENT_ID: ${{ secrets.STRAVA_CLIENT_ID }}
+          STRAVA_CLIENT_SECRET: ${{ secrets.STRAVA_CLIENT_SECRET }}
+          STRAVA_REFRESH_TOKEN: ${{ secrets.STRAVA_REFRESH_TOKEN }}
+
+      - name: Spara week.json
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add week.json
+          git commit -m "Veckans löpning: uppdatera week.json"
+          git pull --rebase
+          git push
+
+      - name: Bygg om sajten
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${{ github.repository }}/pages/builds" --silent
