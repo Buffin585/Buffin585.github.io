@@ -10,6 +10,7 @@
 // Bara publika fält skrivs ut – inte dina privata anteckningar i exporten.
 import fs from "node:fs";
 import path from "node:path";
+import { coverColors } from "./cover-colors.js";
 
 const OUT = "bocker/books.json";
 const PAUSE_MS = 1500;
@@ -70,6 +71,7 @@ const books = rows
       series: m ? `${m[2].replace(/,$/, "")} #${m[3]}` : null,
       author: r.Author,
       published: Number(r["Original Publication Year"] || r["Year Published"]) || null,
+      pages: Number(r["Number of Pages"]) || null, // ger ryggens tjocklek i ryggvyn
       rating: Math.round(Number(r["My Rating"])) || null,
       read,
       year: Number(read.slice(0, 4)),
@@ -105,7 +107,7 @@ let fetched = 0;
 for (const [i, b] of books.entries()) {
   const hit = cache.get(b.id);
   if (hit) {
-    Object.assign(b, { cover: hit.cover, avg: hit.avg, genres: hit.genres });
+    Object.assign(b, { cover: hit.cover, avg: hit.avg, genres: hit.genres, colors: hit.colors });
     continue;
   }
   try {
@@ -116,6 +118,16 @@ for (const [i, b] of books.entries()) {
     console.log(`  ${i + 1}/${books.length} ${b.title}: kunde inte hämtas (${err.message}), försöker nästa gång`);
   }
   await new Promise((r) => setTimeout(r, PAUSE_MS));
+}
+
+// Färger till ryggvyn, för böcker som inte redan har dem
+for (const b of books) {
+  if (b.colors || !b.cover) continue;
+  try {
+    b.colors = await coverColors(b.cover);
+  } catch (err) {
+    console.log(`  ${b.title}: inga färger från omslaget (${err.message})`);
+  }
 }
 
 // 5. Spara, en bok per rad så att ändringar syns tydligt i git
