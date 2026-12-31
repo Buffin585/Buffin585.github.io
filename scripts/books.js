@@ -86,7 +86,8 @@ const old = fs.existsSync(OUT) ? JSON.parse(fs.readFileSync(OUT, "utf8")) : [];
 // Bara böcker som saknas läggs till. OBS: har du tagit bort en bok på sidan kommer den tillbaka
 // om den finns kvar i exporten.
 const known = new Set(old.map((b) => b.id));
-const books = [...old, ...exported.filter((b) => !known.has(b.id))].sort((a, b) => b.read.localeCompare(a.read));
+const books = [...old, ...exported.filter((b) => !known.has(b.id))].sort((a, b) =>
+  (b.read ?? "").localeCompare(a.read ?? "") || (b.want ?? "").localeCompare(a.want ?? "")); // "Vill läsa" (utan datum) sist
 const GENERIC = ["Fiction", "Nonfiction", "Novels", "Audiobook", "Literature", "Book Club"];
 
 async function details(id) {
@@ -133,5 +134,6 @@ for (const b of books) {
 // 5. Spara, en bok per rad så att ändringar syns tydligt i git
 fs.mkdirSync(path.dirname(OUT), { recursive: true });
 fs.writeFileSync(OUT, "[\n" + books.map((b) => JSON.stringify(b)).join(",\n") + "\n]\n");
-const years = [...new Set(books.map((b) => b.year))].join(", ");
-console.log(`Klart: ${books.length} lästa böcker (${years}), ${fetched} nya hämtade från Goodreads → ${OUT}`);
+const read = books.filter((b) => !b.want);
+const years = [...new Set(read.map((b) => b.year))].join(", ");
+console.log(`Klart: ${read.length} lästa böcker (${years}), ${fetched} nya hämtade från Goodreads → ${OUT}`);

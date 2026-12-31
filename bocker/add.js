@@ -9,6 +9,48 @@
   const KEY = "bocker-github-nyckel";
   const COVER_WIDTH = 500; // pixlar, räcker för skärpa även i "Spara som bild"
 
+  // Formuläret, gemensamt för Mina böcker och Vill läsa
+  document.body.insertAdjacentHTML("beforeend", `
+  <dialog class="add-dialog" id="add-dialog" aria-labelledby="add-heading">
+    <form id="add-form" autocomplete="off">
+      <h2 id="add-heading">Lägg till ny bok</h2>
+      <label class="add-want"><input name="want" type="checkbox"> Vill läsa</label>
+      <label>Titel <input name="title" required></label>
+      <label>Författare <input name="author" required></label>
+      <div class="add-pair">
+        <label id="add-read">Läst klart <input name="read" type="date" required></label>
+        <label id="add-rating">Mitt betyg
+          <select name="rating">
+            <option value="">Inget betyg</option>
+            <option value="5">★★★★★</option>
+            <option value="4">★★★★</option>
+            <option value="3">★★★</option>
+            <option value="2">★★</option>
+            <option value="1">★</option>
+          </select>
+        </label>
+        <label>Utgiven år (valfritt) <input name="published" type="number" min="1" max="2100" inputmode="numeric"></label>
+        <label>Antal sidor (valfritt) <input name="pages" type="number" min="1" max="10000" inputmode="numeric"></label>
+      </div>
+      <div class="add-cover">
+        <label><span id="add-cover-label">Omslag (valfritt)</span> <input name="cover" type="file" accept="image/*"></label>
+        <img id="add-preview" alt="Omslag" hidden>
+      </div>
+      <div class="add-key" id="add-key">
+        <p>Första gången på den här enheten behövs din GitHub-nyckel.
+          <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Skapa en nyckel</a></p>
+        <label>GitHub-nyckel <input name="key" type="password" autocomplete="off"></label>
+      </div>
+      <p class="add-message" id="add-message" role="alert"></p>
+      <div class="add-actions">
+        <button class="export add-delete" id="add-delete" type="button" hidden>Ta bort boken</button>
+        <button class="export" id="add-cancel" type="button">Avbryt</button>
+        <button class="export add" id="add-save" type="submit">Spara bok</button>
+      </div>
+      <button class="add-forget" id="add-forget" type="button">Glöm nyckeln på den här enheten</button>
+    </form>
+  </dialog>`);
+
   const dialog = document.getElementById("add-dialog");
   const form = document.getElementById("add-form");
   const keyBox = document.getElementById("add-key");
@@ -44,7 +86,6 @@
   let coverPath = null; // var ett nytt omslag sparas
   let cover = null; // valt omslag: { dataUrl, colors }
   let coverJob = Promise.resolve(); // pågående förminskning, så att Spara kan vänta på den
-  const newCovers = new Map(); // omslag som sparats sedan sidan laddades
   const setCover = (value) => {
     cover = value;
     preview.hidden = !value;
@@ -53,7 +94,17 @@
   const deleteBtn = document.getElementById("add-delete");
   const cancelBtn = document.getElementById("add-cancel");
 
-  function openForm(book) {
+  // "Vill läsa" ikryssad: datum och betyg behövs inte
+  function showWantFields() {
+    const want = field("want").checked;
+    document.getElementById("add-read").hidden = want;
+    document.getElementById("add-rating").hidden = want;
+    field("read").required = !want;
+  }
+  field("want").addEventListener("change", showWantFields);
+
+  // book: boken som ska ändras, eller null för en ny. finished: öppnad via "Jag har läst den".
+  function openForm(book, finished = false) {
     form.reset();
     editing = book;
     // En ny bok behåller sitt id tills den är sparad, så att ett nytt försök inte ger dubbletter
@@ -63,7 +114,8 @@
     setCover(null);
     coverJob = Promise.resolve();
     field("read").max = today();
-    field("read").value = book ? book.read : today();
+    field("read").value = book?.read ?? today();
+    field("want").checked = book ? Boolean(book.want) : Boolean(window.wantPage);
     if (book) {
       field("title").value = book.fullTitle;
       field("author").value = book.author;
@@ -73,7 +125,9 @@
       if (book.cover) { preview.src = book.cover; preview.hidden = false; }
     }
     before = readFields();
-    document.getElementById("add-heading").textContent = book ? "Ändra bok" : "Lägg till ny bok";
+    if (finished) field("want").checked = false;
+    showWantFields();
+    document.getElementById("add-heading").textContent = finished ? "Jag har läst den" : book ? "Ändra bok" : "Lägg till ny bok";
     document.getElementById("add-cover-label").textContent = book?.cover ? "Byt omslag (valfritt)" : "Omslag (valfritt)";
     saveBtn.textContent = book ? "Spara ändringar" : "Spara bok";
     deleteBtn.hidden = !book;
@@ -86,9 +140,9 @@
   }
   document.getElementById("add").addEventListener("click", () => openForm(null));
   document.getElementById("shelf").addEventListener("click", (e) => {
-    const id = e.target.closest(".edit")?.dataset.id;
-    const book = id && books.find((b) => b.id === id); // "books" finns i index.html
-    if (book) openForm(book);
+    const btn = e.target.closest(".edit, .done");
+    const book = btn && books.find((b) => b.id === btn.dataset.id); // "books" finns i shelf.js
+    if (book) openForm(book, btn.classList.contains("done"));
   });
   cancelBtn.addEventListener("click", () => dialog.close());
   // Stäng inte med Esc mitt i en sparning
@@ -164,25 +218,27 @@
   // Det som går att fylla i, med samma namn som i books.json
   function readFields() {
     const fullTitle = field("title").value.trim();
-    const read = field("read").value;
+    const want = field("want").checked;
+    const read = want ? null : field("read").value;
     return {
       title: fullTitle.split(/:\s/)[0], // kort titel, utan undertitel
       fullTitle,
       author: field("author").value.trim(),
       published: Number(field("published").value) || null,
       pages: Number(field("pages").value) || null,
-      rating: Number(field("rating").value) || null,
+      rating: want ? null : Number(field("rating").value) || null,
       read,
-      year: Number(read.slice(0, 4)),
+      year: read ? Number(read.slice(0, 4)) : null,
+      want: want ? editing?.want ?? today() : undefined, // undefined skrivs inte till filen
     };
   }
 
   // En helt ny bok, med alla fält i samma ordning som de andra i books.json
   function newBook(image) {
-    const { title, fullTitle, author, published, pages, rating, read, year } = readFields();
+    const { title, fullTitle, author, published, pages, rating, read, year, want } = readFields();
     return {
       id: bookId, title, fullTitle, series: null, author, published, pages, rating, read, year,
-      isbn: null, cover: null, avg: null, genres: [], ...coverFields(image),
+      isbn: null, cover: null, avg: null, genres: [], want, ...coverFields(image),
     };
   }
   const coverFields = (image) => (image ? { cover: `/${coverPath}`, colors: image.colors } : {});
@@ -259,7 +315,9 @@
     const list = JSON.parse(decode(file.content));
     const updated = update(list);
     if (updated === list) return list;
-    const next = [...updated].sort((a, b) => b.read.localeCompare(a.read));
+    const next = [...updated].sort((a, b) =>
+      // Lästa först, senaste överst. Sedan de du vill läsa, senast tillagda överst.
+      (b.read ?? "").localeCompare(a.read ?? "") || (b.want ?? "").localeCompare(a.want ?? ""));
     // En bok per rad, precis som scripts/books.js skriver filen
     const json = "[\n" + next.map((b) => JSON.stringify(b)).join(",\n") + "\n]\n";
     try {
@@ -287,15 +345,16 @@
       const result = await work(key);
       if (!result) return;
       setKey(key); // spara nyckeln först när den har fungerat
-      // Omslaget når sajten först om någon minut, så visa den valda bilden så länge.
-      // "books" och "show" finns i index.html.
-      books = result.list.map((b) => (newCovers.has(b.id) ? { ...b, cover: newCovers.get(b.id) } : b));
       dialog.close();
-      // Finns inga böcker kvar det året visas det senaste
-      const hash = books.some((b) => b.year === result.year) ? `#${result.year}` : "";
-      history.replaceState(null, "", location.pathname + location.search + hash);
-      show();
-      status.textContent = `${result.done} Det kan ta någon minut innan det syns om du laddar om sidan.`;
+      if (!window.wantPage) {
+        // Visa bokens år. Finns inga böcker kvar det året visas det senaste.
+        const year = result.year ?? window.shownYear;
+        const hash = result.list.some((b) => b.year === year) ? `#${year}` : "";
+        history.replaceState(null, "", location.pathname + location.search + hash);
+      }
+      rememberList(result.list); // finns i shelf.js, liksom setBooks och newCovers
+      setBooks(result.list);
+      status.textContent = `${result.done} Det kan ta någon minut innan det syns på andra enheter.`;
     } catch (err) {
       if (err.status === 401) { setKey(null); showKeyBox(); }
       message.textContent = err.message;
@@ -344,7 +403,7 @@
       await coverJob;
       if (message.textContent !== progress) return null; // bilden gick inte att läsa
       const image = cover;
-      const { title, year } = readFields();
+      const { title, year, want } = readFields();
       let list;
       let oldCover = null;
       if (editing) {
@@ -368,7 +427,12 @@
         newCovers.set(bookId, image.dataUrl);
         if (oldCover !== `/${coverPath}`) await removeCover(oldCover, key);
       }
-      return { list, year, done: editing ? `Ändringarna i ”${title}” är sparade.` : `”${title}” är sparad.` };
+      // Säg vart boken tog vägen om den inte hamnade på sidan du står på
+      const elsewhere = Boolean(want) !== Boolean(window.wantPage);
+      const done = elsewhere ? `”${title}” finns nu under ${want ? "Vill läsa" : "Lästa"}.`
+        : editing ? `Ändringarna i ”${title}” är sparade.`
+        : `”${title}” är sparad.`;
+      return { list, year, done };
     });
   });
 })();
