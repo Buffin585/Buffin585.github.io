@@ -57,7 +57,7 @@ const rows = parseCsv(fs.readFileSync(csvFile, "utf8"));
 
 // 3. Plocka ut lästa böcker med de fält sidan behöver
 const clean = (s) => s.replace(/^="?|"$/g, ""); // ISBN ser ut som ="0141184388"
-const books = rows
+const exported = rows
   .filter((r) => r["Exclusive Shelf"] === "read")
   .map((r) => {
     // "Carl's Doomsday Scenario (Dungeon Crawler Carl, #2)" → titel + serie
@@ -82,7 +82,11 @@ const books = rows
 
 // 4. Omslag, snittbetyg och genre från bokens sida på Goodreads
 const old = fs.existsSync(OUT) ? JSON.parse(fs.readFileSync(OUT, "utf8")) : [];
-const cache = new Map(old.filter((b) => b.cover !== undefined).map((b) => [b.id, b]));
+// Böcker som redan finns i books.json lämnas som de är, eftersom du kan ha ändrat dem på sidan.
+// Bara böcker som saknas läggs till. OBS: har du tagit bort en bok på sidan kommer den tillbaka
+// om den finns kvar i exporten.
+const known = new Set(old.map((b) => b.id));
+const books = [...old, ...exported.filter((b) => !known.has(b.id))].sort((a, b) => b.read.localeCompare(a.read));
 const GENERIC = ["Fiction", "Nonfiction", "Novels", "Audiobook", "Literature", "Book Club"];
 
 async function details(id) {
@@ -105,11 +109,7 @@ async function details(id) {
 
 let fetched = 0;
 for (const [i, b] of books.entries()) {
-  const hit = cache.get(b.id);
-  if (hit) {
-    Object.assign(b, { cover: hit.cover, avg: hit.avg, genres: hit.genres, colors: hit.colors });
-    continue;
-  }
+  if (b.cover !== undefined) continue; // redan hämtad
   try {
     Object.assign(b, await details(b.id));
     fetched++;
@@ -129,10 +129,6 @@ for (const b of books) {
     console.log(`  ${b.title}: inga färger från omslaget (${err.message})`);
   }
 }
-
-// Behåll böcker som lagts till direkt på sidan (de finns inte i exporten)
-books.push(...old.filter((b) => b.id.startsWith("egen-")));
-books.sort((a, b) => b.read.localeCompare(a.read));
 
 // 5. Spara, en bok per rad så att ändringar syns tydligt i git
 fs.mkdirSync(path.dirname(OUT), { recursive: true });

@@ -1,4 +1,4 @@
-// "Lägg till ny bok" för Mina böcker: visar formuläret och sparar boken i books.json på GitHub.
+// Lägg till, ändra och ta bort böcker i Mina böcker. Formuläret sparar i books.json på GitHub.
 // Väljer du ett omslag förminskas det och sparas i mappen bocker/omslag/.
 //
 // Du behöver en egen GitHub-nyckel (fine-grained token) som bara får ändra innehållet i det här repot.
@@ -19,7 +19,13 @@
   const field = (name) => form.elements[name];
 
   const getKey = () => { try { return localStorage.getItem(KEY); } catch { return null; } };
-  const setKey = (key) => { try { key ? localStorage.setItem(KEY, key) : localStorage.removeItem(KEY); } catch {} };
+  const setKey = (key) => {
+    try { key ? localStorage.setItem(KEY, key) : localStorage.removeItem(KEY); } catch {}
+    showEditButtons();
+  };
+  // Pennorna på böckerna syns bara i webbläsare som har en nyckel
+  const showEditButtons = () => document.getElementById("shelf").classList.toggle("can-edit", Boolean(getKey()));
+  showEditButtons();
 
   // Nyckelfältet visas bara tills en nyckel har sparats
   function showKeyBox() {
@@ -33,6 +39,9 @@
   const today = () => new Date().toLocaleDateString("sv-SE");
 
   let bookId = null;
+  let editing = null; // boken som ändras, eller null när en ny läggs till
+  let before = null; // fälten som de såg ut när formuläret öppnades
+  let coverPath = null; // var ett nytt omslag sparas
   let cover = null; // valt omslag: { dataUrl, colors }
   let coverJob = Promise.resolve(); // pågående förminskning, så att Spara kan vänta på den
   const newCovers = new Map(); // omslag som sparats sedan sidan laddades
@@ -41,19 +50,47 @@
     preview.hidden = !value;
     if (value) preview.src = value.dataUrl; else preview.removeAttribute("src");
   };
-  document.getElementById("add").addEventListener("click", () => {
+  const deleteBtn = document.getElementById("add-delete");
+  const cancelBtn = document.getElementById("add-cancel");
+
+  function openForm(book) {
     form.reset();
-    // Samma id tills boken är sparad, så att ett nytt försök inte ger dubbletter
-    bookId = `egen-${Date.now()}`;
+    editing = book;
+    // En ny bok behåller sitt id tills den är sparad, så att ett nytt försök inte ger dubbletter
+    bookId = book ? book.id : `egen-${Date.now()}`;
+    // Ett bytt omslag får ett nytt filnamn, annars kan webbläsaren fortsätta visa det gamla
+    coverPath = `bocker/omslag/${bookId}${book ? `-${Date.now()}` : ""}.jpg`;
     setCover(null);
-    field("read").value = field("read").max = today();
+    coverJob = Promise.resolve();
+    field("read").max = today();
+    field("read").value = book ? book.read : today();
+    if (book) {
+      field("title").value = book.fullTitle;
+      field("author").value = book.author;
+      field("rating").value = book.rating ?? "";
+      field("published").value = book.published ?? "";
+      field("pages").value = book.pages ?? "";
+      if (book.cover) { preview.src = book.cover; preview.hidden = false; }
+    }
+    before = readFields();
+    document.getElementById("add-heading").textContent = book ? "Ändra bok" : "Lägg till ny bok";
+    document.getElementById("add-cover-label").textContent = book?.cover ? "Byt omslag (valfritt)" : "Omslag (valfritt)";
+    saveBtn.textContent = book ? "Spara ändringar" : "Spara bok";
+    deleteBtn.hidden = !book;
+    askDelete(false);
     message.textContent = "";
     status.textContent = "";
     showKeyBox();
     dialog.showModal();
-    field("title").focus();
+    if (!book) field("title").focus();
+  }
+  document.getElementById("add").addEventListener("click", () => openForm(null));
+  document.getElementById("shelf").addEventListener("click", (e) => {
+    const id = e.target.closest(".edit")?.dataset.id;
+    const book = id && books.find((b) => b.id === id); // "books" finns i index.html
+    if (book) openForm(book);
   });
-  document.getElementById("add-cancel").addEventListener("click", () => dialog.close());
+  cancelBtn.addEventListener("click", () => dialog.close());
   // Stäng inte med Esc mitt i en sparning
   dialog.addEventListener("cancel", (e) => { if (saveBtn.disabled) e.preventDefault(); });
   document.getElementById("add-forget").addEventListener("click", () => {
@@ -124,27 +161,36 @@
     return [first, second?.color].filter(Boolean).map((c) => "#" + c.map((v) => v.toString(16).padStart(2, "0")).join(""));
   }
 
-  // Gör om formuläret till en bok med samma fält som de andra i books.json
-  function readForm() {
+  // Det som går att fylla i, med samma namn som i books.json
+  function readFields() {
     const fullTitle = field("title").value.trim();
     const read = field("read").value;
     return {
-      id: bookId,
       title: fullTitle.split(/:\s/)[0], // kort titel, utan undertitel
       fullTitle,
-      series: null,
       author: field("author").value.trim(),
       published: Number(field("published").value) || null,
       pages: Number(field("pages").value) || null,
       rating: Number(field("rating").value) || null,
       read,
       year: Number(read.slice(0, 4)),
-      isbn: null,
-      cover: cover ? `/bocker/omslag/${bookId}.jpg` : null,
-      avg: null,
-      genres: [],
-      ...(cover && { colors: cover.colors }),
     };
+  }
+
+  // En helt ny bok, med alla fält i samma ordning som de andra i books.json
+  function newBook(image) {
+    const { title, fullTitle, author, published, pages, rating, read, year } = readFields();
+    return {
+      id: bookId, title, fullTitle, series: null, author, published, pages, rating, read, year,
+      isbn: null, cover: null, avg: null, genres: [], ...coverFields(image),
+    };
+  }
+  const coverFields = (image) => (image ? { cover: `/${coverPath}`, colors: image.colors } : {});
+
+  // Bara det du har ändrat, så att inget annat skrivs över om sidan visar en äldre version
+  function changedFields(image) {
+    const changes = Object.entries(readFields()).filter(([name, value]) => value !== before[name]);
+    return { ...Object.fromEntries(changes), ...coverFields(image) };
   }
 
   // GitHub skickar filer som base64. De här två klarar även å, ä och ö.
@@ -172,77 +218,157 @@
     throw err;
   }
 
-  // Sparar omslaget som en egen fil. Finns den redan (från ett avbrutet försök) skrivs den över.
-  async function saveCover(book, image, key) {
-    const path = book.cover.slice(1);
-    const existing = await github(key, path).catch((err) => {
-      if (err.status === 404) return null;
+  // Filens version hos GitHub (sha), eller undefined om filen inte finns
+  async function shaOf(path, key) {
+    try {
+      return (await github(key, path)).sha;
+    } catch (err) {
+      if (err.status === 404) return undefined;
       throw err;
-    });
-    await github(key, path, {
+    }
+  }
+
+  // Sparar omslaget som en egen fil. Finns den redan (från ett avbrutet försök) skrivs den över.
+  async function saveCover(image, title, key) {
+    const sha = await shaOf(coverPath, key);
+    await github(key, coverPath, {
       method: "PUT",
-      body: JSON.stringify({
-        message: `Omslag: ${book.title}`,
-        content: image.dataUrl.split(",")[1],
-        sha: existing?.sha,
-        branch: "main",
-      }),
+      body: JSON.stringify({ message: `Omslag: ${title}`, content: image.dataUrl.split(",")[1], sha, branch: "main" }),
     });
   }
 
-  // Hämtar den senaste listan, lägger till boken och sparar. Returnerar den nya listan.
-  async function save(book, image, key, retry = true) {
+  // Städar bort ett omslag som inte används längre. Bara egna bilder, inte de från Goodreads.
+  // Misslyckas det gör det inget: boken är redan sparad och bilden ligger bara kvar oanvänd.
+  async function removeCover(cover, key) {
+    if (!cover?.startsWith("/bocker/omslag/")) return;
+    const path = cover.slice(1);
+    try {
+      const sha = await shaOf(path, key);
+      if (!sha) return;
+      await github(key, path, {
+        method: "DELETE",
+        body: JSON.stringify({ message: "Tar bort oanvänt omslag", sha, branch: "main" }),
+      });
+    } catch {}
+  }
+
+  // Hämtar den senaste listan, låter update() ändra den och sparar. Returnerar den nya listan.
+  // Ger update() tillbaka samma lista finns inget att spara.
+  async function save(key, text, update, image = null, retry = true) {
     const file = await github(key, BOOKS);
     const list = JSON.parse(decode(file.content));
-    if (list.some((b) => b.id === book.id)) return list; // sparades redan vid förra försöket
-    const next = [book, ...list].sort((a, b) => b.read.localeCompare(a.read));
+    const updated = update(list);
+    if (updated === list) return list;
+    const next = [...updated].sort((a, b) => b.read.localeCompare(a.read));
     // En bok per rad, precis som scripts/books.js skriver filen
-    const text = "[\n" + next.map((b) => JSON.stringify(b)).join(",\n") + "\n]\n";
+    const json = "[\n" + next.map((b) => JSON.stringify(b)).join(",\n") + "\n]\n";
     try {
-      if (image) await saveCover(book, image, key); // omslaget först, så att boken aldrig pekar på en bild som saknas
+      if (image) await saveCover(image, text, key); // omslaget först, så att boken aldrig pekar på en bild som saknas
       await github(key, BOOKS, {
         method: "PUT",
-        body: JSON.stringify({ message: `Ny bok: ${book.title}`, content: encode(text), sha: file.sha, branch: "main" }),
+        body: JSON.stringify({ message: text, content: encode(json), sha: file.sha, branch: "main" }),
       });
     } catch (err) {
       // 409: någon annan ändring hann före. Hämta om och försök en gång till.
-      if (err.status === 409 && retry) return save(book, image, key, false);
+      if (err.status === 409 && retry) return save(key, text, update, image, false);
       throw err;
     }
     return next;
   }
 
-  form.addEventListener("submit", async (e) => {
-    e.preventDefault();
+  // Kör en sparning: låser knapparna, visar fel och uppdaterar sidan när det är klart.
+  // work(key) returnerar { list, year, done } eller null om inget sparades.
+  async function run(progress, work) {
     if (saveBtn.disabled) return;
-    if (!field("title").value.trim() || !field("author").value.trim()) {
-      message.textContent = "Fyll i både titel och författare.";
-      return;
-    }
     const key = getKey() || field("key").value.trim();
-    const cancelBtn = document.getElementById("add-cancel");
-    saveBtn.disabled = cancelBtn.disabled = true;
-    message.textContent = "Sparar…";
+    saveBtn.disabled = cancelBtn.disabled = deleteBtn.disabled = true;
+    message.textContent = progress;
     try {
-      await coverJob;
-      if (field("cover").files.length === 0 && message.textContent !== "Sparar…") return; // bilden gick inte att läsa
-      const book = readForm();
-      const image = cover;
-      const list = await save(book, image, key);
+      const result = await work(key);
+      if (!result) return;
+      setKey(key); // spara nyckeln först när den har fungerat
       // Omslaget når sajten först om någon minut, så visa den valda bilden så länge.
       // "books" och "show" finns i index.html.
-      if (image) newCovers.set(book.id, image.dataUrl);
-      books = list.map((b) => (newCovers.has(b.id) ? { ...b, cover: newCovers.get(b.id) } : b));
-      setKey(key); // spara nyckeln först när den har fungerat
+      books = result.list.map((b) => (newCovers.has(b.id) ? { ...b, cover: newCovers.get(b.id) } : b));
       dialog.close();
-      history.replaceState(null, "", `#${book.year}`);
+      // Finns inga böcker kvar det året visas det senaste
+      const hash = books.some((b) => b.year === result.year) ? `#${result.year}` : "";
+      history.replaceState(null, "", location.pathname + location.search + hash);
       show();
-      status.textContent = `”${book.title}” är sparad. Det kan ta någon minut innan den syns om du laddar om sidan.`;
+      status.textContent = `${result.done} Det kan ta någon minut innan det syns om du laddar om sidan.`;
     } catch (err) {
       if (err.status === 401) { setKey(null); showKeyBox(); }
       message.textContent = err.message;
     } finally {
-      saveBtn.disabled = cancelBtn.disabled = false;
+      saveBtn.disabled = cancelBtn.disabled = deleteBtn.disabled = false;
     }
+  }
+
+  // Ta bort kräver två klick. Första klicket frågar, andra tar bort.
+  let deleteAsked = false;
+  function askDelete(ask) {
+    deleteAsked = ask;
+    deleteBtn.textContent = ask ? "Ja, ta bort boken" : "Ta bort boken";
+  }
+  form.addEventListener("input", () => askDelete(false));
+  deleteBtn.addEventListener("click", () => {
+    if (!getKey() && !field("key").reportValidity()) return;
+    if (!deleteAsked) {
+      askDelete(true);
+      message.textContent = `Vill du ta bort ”${editing.title}”? Klicka en gång till.`;
+      return;
+    }
+    askDelete(false);
+    const book = editing;
+    run("Tar bort…", async (key) => {
+      let removed = null;
+      const list = await save(key, `Tar bort bok: ${book.title}`, (all) => {
+        removed = all.find((b) => b.id === book.id);
+        return removed ? all.filter((b) => b.id !== book.id) : all; // redan borttagen: inget att göra
+      });
+      newCovers.delete(book.id);
+      await removeCover(removed?.cover, key);
+      return { list, year: book.year, done: `”${book.title}” är borttagen.` };
+    });
+  });
+
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    askDelete(false);
+    if (!field("title").value.trim() || !field("author").value.trim()) {
+      message.textContent = "Fyll i både titel och författare.";
+      return;
+    }
+    const progress = "Sparar…";
+    run(progress, async (key) => {
+      await coverJob;
+      if (message.textContent !== progress) return null; // bilden gick inte att läsa
+      const image = cover;
+      const { title, year } = readFields();
+      let list;
+      let oldCover = null;
+      if (editing) {
+        const changes = changedFields(image);
+        if (Object.keys(changes).length === 0) {
+          message.textContent = "Du har inte ändrat något.";
+          return null;
+        }
+        list = await save(key, `Ändrar bok: ${title}`, (all) => {
+          const old = all.find((b) => b.id === bookId);
+          if (!old) throw new Error("Boken finns inte längre i listan. Ladda om sidan.");
+          oldCover = old.cover;
+          return all.map((b) => (b === old ? { ...b, ...changes } : b));
+        }, image);
+      } else {
+        const book = newBook(image);
+        // Finns id:t redan sparades boken vid förra försöket
+        list = await save(key, `Ny bok: ${title}`, (all) => (all.some((b) => b.id === book.id) ? all : [book, ...all]), image);
+      }
+      if (image) {
+        newCovers.set(bookId, image.dataUrl);
+        if (oldCover !== `/${coverPath}`) await removeCover(oldCover, key);
+      }
+      return { list, year, done: editing ? `Ändringarna i ”${title}” är sparade.` : `”${title}” är sparad.` };
+    });
   });
 })();

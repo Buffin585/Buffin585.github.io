@@ -144,6 +144,25 @@
     .add:hover { filter: brightness(1.1); }
     .status:empty { display: none; }
     .status { margin: -12px 0 24px; color: var(--accent); }
+    /* Pennan på varje omslag. Syns bara i webbläsare med en nyckel (se add.js). */
+    .book { position: relative; }
+    .edit { display: none; }
+    .can-edit .edit {
+      display: block;
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      z-index: 1;
+      width: 36px;
+      height: 36px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: 50%;
+      background: rgba(28, 23, 20, 0.8);
+      color: #fff;
+      font-size: 1.05rem;
+      cursor: pointer;
+    }
+    .can-edit .edit:hover { background: var(--accent); color: #1c1714; }
     .add-dialog {
       width: min(440px, calc(100vw - 32px));
       padding: 24px;
@@ -179,7 +198,9 @@
     .add-key p { margin: 0 0 10px; color: var(--muted); }
     .add-key a { color: var(--accent); }
     .add-message { min-height: 1.4em; margin: 0 0 12px; font-size: 0.9rem; color: var(--accent); }
-    .add-actions { display: flex; justify-content: flex-end; gap: 10px; }
+    .add-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
+    .add-delete { margin-right: auto; border-color: #ff8f7a; color: #ff8f7a; }
+    .add-delete:hover { background: #ff8f7a; }
     .add-forget { display: block; margin: 16px 0 0 auto; padding: 0; border: 0; background: none; color: var(--muted); font: inherit; font-size: 0.8rem; text-decoration: underline; cursor: pointer; }
     [hidden] { display: none !important; }
 
@@ -250,8 +271,8 @@
         <label>Antal sidor (valfritt) <input name="pages" type="number" min="1" max="10000" inputmode="numeric"></label>
       </div>
       <div class="add-cover">
-        <label>Omslag (valfritt) <input name="cover" type="file" accept="image/*"></label>
-        <img id="add-preview" alt="Valt omslag" hidden>
+        <label><span id="add-cover-label">Omslag (valfritt)</span> <input name="cover" type="file" accept="image/*"></label>
+        <img id="add-preview" alt="Omslag" hidden>
       </div>
       <div class="add-key" id="add-key">
         <p>Första gången på den här enheten behövs din GitHub-nyckel.
@@ -260,6 +281,7 @@
       </div>
       <p class="add-message" id="add-message" role="alert"></p>
       <div class="add-actions">
+        <button class="export add-delete" id="add-delete" type="button" hidden>Ta bort boken</button>
         <button class="export" id="add-cancel" type="button">Avbryt</button>
         <button class="export add" id="add-save" type="submit">Spara bok</button>
       </div>
@@ -268,7 +290,7 @@
   </dialog>
 
   <script>
-    // Böckerna kommer från books.json (från scripts/books.js och "Lägg till ny bok", se add.js).
+    // Böckerna kommer från books.json (ändras via formuläret, se add.js).
     // Vilket år som visas står efter # i adressen, t.ex. /bocker/#2025.
     const nf = (n, d) => n.toLocaleString("sv-SE", { minimumFractionDigits: d, maximumFractionDigits: d });
     const stars = (n) => "★".repeat(n) + "☆".repeat(5 - n);
@@ -354,6 +376,7 @@
     function cover(b) {
       return `
         <li class="book">
+          <button class="edit" type="button" data-id="${esc(b.id)}" aria-label="Ändra ${esc(b.title)}" title="Ändra">✎</button>
           <a href="${esc(goodreadsUrl(b))}" target="_blank" rel="noopener" title="${esc(b.fullTitle)}">
             ${b.cover
               ? `<img class="cover" src="${esc(b.cover)}" alt="Omslag: ${esc(b.title)}" loading="lazy">`
