@@ -139,6 +139,46 @@
       white-space: nowrap;
     }
 
+    /* "Lägg till ny bok": knappen och formuläret (se add.js) */
+    .add { background: var(--accent); color: #1c1714; }
+    .add:hover { filter: brightness(1.1); }
+    .status:empty { display: none; }
+    .status { margin: -12px 0 24px; color: var(--accent); }
+    .add-dialog {
+      width: min(440px, calc(100vw - 32px));
+      padding: 24px;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: var(--card);
+      color: var(--text);
+    }
+    .add-dialog::backdrop { background: rgba(0, 0, 0, 0.65); }
+    .add-dialog h2 { margin: 0 0 16px; font-size: 1.3rem; }
+    .add-dialog label { display: block; margin-bottom: 12px; font-size: 0.88rem; color: var(--muted); }
+    .add-dialog input, .add-dialog select {
+      display: block;
+      width: 100%;
+      min-width: 0;
+      height: 42px;
+      margin-top: 4px;
+      padding: 8px 10px;
+      font: inherit;
+      font-size: 1rem; /* minst 16px, annars zoomar iPhone in */
+      color: var(--text);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color-scheme: dark;
+    }
+    .add-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+    .add-key { margin: 4px 0 12px; padding: 12px 12px 0; border: 1px solid var(--border); border-radius: 8px; font-size: 0.85rem; }
+    .add-key p { margin: 0 0 10px; color: var(--muted); }
+    .add-key a { color: var(--accent); }
+    .add-message { min-height: 1.4em; margin: 0 0 12px; font-size: 0.9rem; color: var(--accent); }
+    .add-actions { display: flex; justify-content: flex-end; gap: 10px; }
+    .add-forget { display: block; margin: 16px 0 0 auto; padding: 0; border: 0; background: none; color: var(--muted); font: inherit; font-size: 0.8rem; text-decoration: underline; cursor: pointer; }
+    [hidden] { display: none !important; }
+
     .years { margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--border); }
     .years h2 { font-size: 1rem; color: var(--muted); font-weight: 600; margin: 0 0 10px; }
     .years nav { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -160,10 +200,6 @@
   </style>
   <!-- Enkelt lösenordsskydd ("for show"), se gate.js -->
   <script src="/gate.js"></script>
-  <!-- Besöksstatistik med GoatCounter (inga kakor). Adressen räknas med värdnamnet,
-       t.ex. "duomilia.se/bocker/", så att den inte blandas ihop med SportHQ. -->
-  <script>window.goatcounter = { path: (p) => location.host + p };</script>
-  <script data-goatcounter="https://buffin77.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
 <body>
   <main>
@@ -176,9 +212,11 @@
           <button type="button" data-view="omslag">Omslag</button>
           <button type="button" data-view="ryggar">Ryggar</button>
         </div>
+        <button class="export add" id="add" type="button">+ Lägg till ny bok</button>
         <button class="export" id="export" type="button" hidden>Spara som bild</button>
       </div>
     </div>
+    <p class="status" id="add-status" role="status"></p>
     <ul class="shelf" id="shelf"></ul>
     <section class="years">
       <h2>Andra år</h2>
@@ -186,12 +224,52 @@
     </section>
   </main>
 
+  <!-- Formuläret för en ny bok. Sparas av add.js. -->
+  <dialog class="add-dialog" id="add-dialog" aria-labelledby="add-heading">
+    <form id="add-form" autocomplete="off">
+      <h2 id="add-heading">Lägg till ny bok</h2>
+      <label>Titel <input name="title" required></label>
+      <label>Författare <input name="author" required></label>
+      <div class="add-pair">
+        <label>Läst klart <input name="read" type="date" required></label>
+        <label>Mitt betyg
+          <select name="rating">
+            <option value="">Inget betyg</option>
+            <option value="5">★★★★★</option>
+            <option value="4">★★★★</option>
+            <option value="3">★★★</option>
+            <option value="2">★★</option>
+            <option value="1">★</option>
+          </select>
+        </label>
+        <label>Utgiven år (valfritt) <input name="published" type="number" min="1" max="2100" inputmode="numeric"></label>
+        <label>Antal sidor (valfritt) <input name="pages" type="number" min="1" max="10000" inputmode="numeric"></label>
+      </div>
+      <div class="add-key" id="add-key">
+        <p>Första gången på den här enheten behövs din GitHub-nyckel.
+          <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Skapa en nyckel</a></p>
+        <label>GitHub-nyckel <input name="key" type="password" autocomplete="off"></label>
+      </div>
+      <p class="add-message" id="add-message" role="alert"></p>
+      <div class="add-actions">
+        <button class="export" id="add-cancel" type="button">Avbryt</button>
+        <button class="export add" id="add-save" type="submit">Spara bok</button>
+      </div>
+      <button class="add-forget" id="add-forget" type="button">Glöm nyckeln på den här enheten</button>
+    </form>
+  </dialog>
+
   <script>
-    // Böckerna kommer från books.json (skapas av scripts/books.js).
+    // Böckerna kommer från books.json (från scripts/books.js och "Lägg till ny bok", se add.js).
     // Vilket år som visas står efter # i adressen, t.ex. /bocker/#2025.
     const nf = (n, d) => n.toLocaleString("sv-SE", { minimumFractionDigits: d, maximumFractionDigits: d });
     const stars = (n) => "★".repeat(n) + "☆".repeat(5 - n);
     const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+    // Länk till boken på Goodreads. Böcker du lagt till själv har inget Goodreads-id, så de får en sökning.
+    const goodreadsUrl = (b) => /^\d+$/.test(b.id)
+      ? `https://www.goodreads.com/book/show/${b.id}`
+      : `https://www.goodreads.com/search?q=${encodeURIComponent(`${b.title} ${b.author}`)}`;
 
     let books = [];
 
@@ -255,7 +333,7 @@
       const label = `${b.fullTitle} – ${b.author}${b.pages ? `, ${b.pages} sidor` : ""}`;
       return `
         <li class="slot">
-          <a class="spine" href="https://www.goodreads.com/book/show/${esc(b.id)}" target="_blank" rel="noopener"
+          <a class="spine" href="${esc(goodreadsUrl(b))}" target="_blank" rel="noopener"
              title="${esc(label)}" aria-label="${esc(label)}"
              style="${edge}width:${width}px;height:${height}px;background:${bg};color:${fg};font-family:${font}">
             <span class="spine-title" style="font-size:${size}px"><span>${esc(b.title)}</span></span>
@@ -268,7 +346,7 @@
     function cover(b) {
       return `
         <li class="book">
-          <a href="https://www.goodreads.com/book/show/${esc(b.id)}" target="_blank" rel="noopener" title="${esc(b.fullTitle)}">
+          <a href="${esc(goodreadsUrl(b))}" target="_blank" rel="noopener" title="${esc(b.fullTitle)}">
             ${b.cover
               ? `<img class="cover" src="${esc(b.cover)}" alt="Omslag: ${esc(b.title)}" loading="lazy">`
               : `<div class="cover no-cover">${esc(b.title)}</div>`}
@@ -326,5 +404,6 @@
   </script>
   <script src="/bildexport.js"></script>
   <script src="export.js"></script>
+  <script src="add.js"></script>
 </body>
 </html>

@@ -130,6 +130,10 @@ for (const b of books) {
   }
 }
 
+// Behåll böcker som lagts till direkt på sidan (de finns inte i exporten)
+books.push(...old.filter((b) => b.id.startsWith("egen-")));
+books.sort((a, b) => b.read.localeCompare(a.read));
+
 // 5. Spara, en bok per rad så att ändringar syns tydligt i git
 fs.mkdirSync(path.dirname(OUT), { recursive: true });
 fs.writeFileSync(OUT, "[\n" + books.map((b) => JSON.stringify(b)).join(",\n") + "\n]\n");
