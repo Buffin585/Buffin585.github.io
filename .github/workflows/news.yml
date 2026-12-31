@@ -1,0 +1,52 @@
+# Varje timme: hämta nyhetsrubriker från SVT och BBC, spara news.json
+# och be GitHub Pages bygga om sajten om något är nytt.
+name: Uppdatera nyheter
+
+on:
+  schedule:
+    # 37 minuter över varje timme, så att det inte krockar med veckans löpning
+    - cron: "37 * * * *"
+  workflow_dispatch: # går att köra för hand under Actions-fliken
+
+permissions:
+  contents: write # för att committa news.json
+  pages: write # för att be Pages bygga om
+
+concurrency:
+  group: news
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Hämta nyhetsrubriker
+        run: node scripts/news.js
+
+      - name: Spara news.json om något är nytt
+        id: save
+        run: |
+          git add news.json
+          if git diff --cached --quiet; then
+            echo "Inga nya rubriker."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Nyheter: uppdatera news.json"
+          git pull --rebase
+          git push
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Bygg om sajten
+        if: steps.save.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${{ github.repository }}/pages/builds" --silent

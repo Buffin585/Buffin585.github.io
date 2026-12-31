@@ -15,7 +15,6 @@
       --accent: #ffa25c;
     }
     * { box-sizing: border-box; }
-    html, body { height: 100%; }
     body {
       margin: 0;
       min-height: 100vh;
@@ -35,14 +34,22 @@
       background-position: center 30%; /* håll solnedgången i bild */
       background-attachment: fixed;
     }
-    main { width: 100%; max-width: 420px; }
+    main { width: 100%; max-width: 960px; }
+    /* På mobilen ligger allt i en spalt med projekten överst.
+       På datorn ligger blocken till vänster och projekten till höger. */
+    .columns { display: grid; gap: 20px; }
+    @media (min-width: 800px) {
+      .columns { grid-template-columns: minmax(0, 1fr) 300px; align-items: start; }
+      .projects { grid-column: 2; }
+      .blocks { grid-column: 1; grid-row: 1; }
+    }
     h1 {
       font-size: 2.5rem;
       margin: 0 0 4px;
       letter-spacing: -0.02em;
       text-shadow: 0 2px 12px rgba(0, 0, 0, 0.4);
     }
-    p { margin: 0 0 32px; color: var(--muted); text-shadow: 0 1px 8px rgba(0, 0, 0, 0.4); }
+    .intro { margin: 0 0 24px; color: var(--muted); text-shadow: 0 1px 8px rgba(0, 0, 0, 0.4); }
     a.card {
       display: flex;
       justify-content: space-between;
@@ -83,18 +90,64 @@
     .name { font-weight: 600; }
     .desc { display: block; font-size: 0.9rem; color: var(--muted); }
     .arrow { color: var(--accent); font-size: 1.25rem; }
+
+    /* Blocken till vänster, t.ex. vädret */
+    .block {
+      padding: 18px 20px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+    .block h2 { margin: 0 0 12px; font-size: 1rem; font-weight: 600; }
+    .block .source { margin: 12px 0 0; font-size: 0.75rem; color: var(--muted); }
+    .block .source a { color: inherit; }
+    .block .failed { margin: 0; color: var(--muted); }
+    #weather { min-height: 176px; } /* så att sidan inte hoppar när vädret kommer */
+    .now { display: flex; align-items: center; gap: 14px; }
+    .now-icon { font-size: 2.6rem; line-height: 1; }
+    .now-temp { font-size: 2.8rem; font-weight: 700; line-height: 1; letter-spacing: -0.02em; }
+    .now-text { line-height: 1.35; }
+    .days { list-style: none; margin: 16px 0 0; padding: 0; }
+    .days li {
+      display: grid;
+      grid-template-columns: 4.3em 1fr auto 5.3em;
+      gap: 10px;
+      padding: 7px 0;
+      border-top: 1px solid var(--border);
+      font-size: 0.92rem;
+      white-space: nowrap;
+    }
+    .day-text [aria-hidden] { margin-right: 4px; }
+    .day-rain { color: var(--muted); }
+    .day-temp { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .low { color: var(--muted); font-weight: 400; }
+
+    /* Nyheterna: två block bredvid varandra när det finns plats */
+    .blocks, .news-blocks { display: grid; gap: 12px; }
+    .news-blocks { grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); }
+    .news { list-style: none; margin: 0; padding: 0; }
+    .news li { padding: 9px 0; border-top: 1px solid var(--border); font-size: 0.92rem; line-height: 1.35; }
+    .news a { color: inherit; text-decoration: none; overflow-wrap: anywhere; }
+    .news a:hover { color: var(--accent); }
+    .news time { display: block; margin-top: 2px; font-size: 0.78rem; color: var(--muted); }
+
     /* Mobiler hanterar "fixed" bakgrund dåligt, så där scrollar den med */
     @media (max-width: 768px) {
       body { background-attachment: scroll; }
+      .days li { gap: 8px; font-size: 0.85rem; }
     }
   </style>
   <!-- Enkelt lösenordsskydd ("for show"), se gate.js -->
-  <script src="/gate.js"></script>
+  <script src="/gate.js?v=17c90ff2"></script>
 </head>
 <body>
   <main>
     <h1>Duomilia</h1>
-    <p>Mina projekt.</p>
+    <p class="intro">Mina projekt.</p>
+    <div class="columns">
+    <nav class="projects" aria-label="Mina projekt">
     <a class="card" href="https://sporthq.duomilia.se">
       <span>
         <span class="name">SportHQ</span>
@@ -113,6 +166,29 @@
       </span>
       <span class="arrow">→</span>
     </a>
+    </nav>
+    <div class="blocks">
+      <section class="block" aria-labelledby="weather-title">
+        <h2 id="weather-title">Väder i Stockholm</h2>
+        <div id="weather"><p class="failed">Hämtar vädret…</p></div>
+        <p class="source">Väderdata från <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a></p>
+      </section>
+      <div class="news-blocks">
+        <section class="block" aria-labelledby="news-sweden-title">
+          <h2 id="news-sweden-title">Sverige</h2>
+          <div id="news-sweden"><p class="failed">Hämtar nyheter…</p></div>
+          <p class="source">Från <a href="https://www.svt.se/nyheter/inrikes/" target="_blank" rel="noopener">SVT Nyheter</a></p>
+        </section>
+        <section class="block" aria-labelledby="news-world-title">
+          <h2 id="news-world-title">Världen</h2>
+          <div id="news-world" lang="en"><p class="failed">Hämtar nyheter…</p></div>
+          <p class="source">Från <a href="https://www.bbc.com/news/world" target="_blank" rel="noopener">BBC News</a></p>
+        </section>
+      </div>
+    </div>
+    </div>
   </main>
+  <script src="/news.js?v=6776a45d"></script>
+  <script src="/weather.js?v=994a1830"></script>
 </body>
 </html>
