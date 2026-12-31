@@ -1,6 +1,11 @@
 {
  "sweden": [
   {
+   "title": "Högt tryck på SOS Alarm under nyårsnatten",
+   "link": "https://www.svt.se/nyheter/inrikes/hogt-tryck-pa-sos-alarm-under-nyarsnatten",
+   "time": "2026-12-31T16:38:57.000Z"
+  },
+  {
    "title": "Panik inför nyårsmiddagen? Kocken Stefan Ekengren hjälper dig i SVT:s nyårsakut",
    "link": "https://www.svt.se/nyheter/inrikes/panik-infor-nyarsmiddagen-kocken-stefan-ekengren-hjalper-dig-i-svts-nyarsakut",
    "time": "2026-12-31T12:47:50.000Z"
@@ -19,38 +24,33 @@
    "title": "Ny spionmyndighet ska bli ”Sveriges MI6”",
    "link": "https://www.svt.se/nyheter/inrikes/ny-spionmyndighet-ska-bli-sveriges-mi6",
    "time": "2026-12-31T08:31:21.000Z"
-  },
-  {
-   "title": "31 december: Nattens nyheter",
-   "link": "https://www.svt.se/nyheter/inrikes/31-december-nattens-nyheter-z5460i",
-   "time": "2026-12-31T04:00:31.000Z"
   }
  ],
  "world": [
   {
-   "title": "Why has the US banned Chinese cars?",
-   "link": "https://www.bbc.co.uk/news/articles/c6kgxrvmg0m7o",
-   "time": "2026-12-31T15:16:36.000Z"
+   "title": "Trump says US working to get stranded Americans out of Cuba",
+   "link": "https://www.bbc.co.uk/news/articles/c6d99l5721g3o",
+   "time": "2026-12-31T21:46:27.000Z"
   },
   {
-   "title": "Russia and Ukraine swap hundreds more prisoners as new year ceasefire under way",
+   "title": "Cubans tell BBC in Havana they want lives to improve but question whether US strikes will help",
+   "link": "https://www.bbc.co.uk/news/articles/crvgg8qxqn5wo",
+   "time": "2026-12-31T21:12:28.000Z"
+  },
+  {
+   "title": "'The toughest year for Cubans' - BBC reports from Havana",
+   "link": "https://www.bbc.co.uk/news/videos/crx22yjz8q5eo",
+   "time": "2026-12-31T21:09:02.000Z"
+  },
+  {
+   "title": "Russia and Ukraine exchange more prisoners as new year ceasefire holds despite claims of violations",
    "link": "https://www.bbc.co.uk/news/articles/ckz66dxqwvqyo",
-   "time": "2026-12-31T14:55:56.000Z"
+   "time": "2026-12-31T20:15:31.000Z"
   },
   {
    "title": "California's Rose Parade postponed for first time ever over relentless storm",
    "link": "https://www.bbc.co.uk/news/articles/cm2kkvd35dldo",
-   "time": "2026-12-31T14:48:18.000Z"
-  },
-  {
-   "title": "At least 31 dead and dozens missing after avalanche buries Kashmir village",
-   "link": "https://www.bbc.co.uk/news/articles/cwlyy8dexke3o",
-   "time": "2026-12-31T13:29:33.000Z"
-  },
-  {
-   "title": "Iran warns it is 'locked and loaded', as Trump reportedly weighs major US strikes",
-   "link": "https://www.bbc.co.uk/news/articles/c6zjjnpp0nmko",
-   "time": "2026-12-31T12:33:17.000Z"
+   "time": "2026-12-31T18:59:27.000Z"
   }
  ]
 }
