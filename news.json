@@ -1,6 +1,21 @@
 {
  "sweden": [
   {
+   "title": "SMHI varnar för trafikläget",
+   "link": "https://www.svt.se/nyheter/inrikes/smhi-varnar-for-trafiklaget",
+   "time": "2027-01-01T10:04:13.000Z"
+  },
+  {
+   "title": "Fyrverkerier mot polis och våldtäkt utomhus – så var nyårsnatten",
+   "link": "https://www.svt.se/nyheter/inrikes/fyrverkerier-mot-polis-och-valdtakt-utomhus-sa-var-nyarsnatten",
+   "time": "2027-01-01T09:26:33.000Z"
+  },
+  {
+   "title": "”Lita inte på mig när jag spår ekonomin 2027”",
+   "link": "https://www.svt.se/nyheter/inrikes/lita-inte-pa-mig-nar-jag-spar-ekonomin-2027",
+   "time": "2027-01-01T05:25:25.000Z"
+  },
+  {
    "title": "Här ringdes 2027 in",
    "link": "https://www.svt.se/nyheter/inrikes/har-ringdes-2027-in",
    "time": "2026-12-31T23:20:30.000Z"
@@ -9,48 +24,33 @@
    "title": "Högt tryck på SOS Alarm under nyårsnatten",
    "link": "https://www.svt.se/nyheter/inrikes/hogt-tryck-pa-sos-alarm-under-nyarsnatten",
    "time": "2026-12-31T16:38:57.000Z"
-  },
-  {
-   "title": "Panik inför nyårsmiddagen? Kocken Stefan Ekengren hjälper dig i SVT:s nyårsakut",
-   "link": "https://www.svt.se/nyheter/inrikes/panik-infor-nyarsmiddagen-kocken-stefan-ekengren-hjalper-dig-i-svts-nyarsakut",
-   "time": "2026-12-31T12:47:50.000Z"
-  },
-  {
-   "title": "Nytt forskningsprojekt: Kan AI hjälpa dig med nyårslöftet?",
-   "link": "https://www.svt.se/nyheter/inrikes/nytt-forskningsprojekt-kan-ai-hjalpa-dig-med-nyarsloftet",
-   "time": "2026-12-31T12:10:08.000Z"
-  },
-  {
-   "title": "Gott nytt år, 2026 är slut! Skriv av dig i SVT:s nyårschatt",
-   "link": "https://www.svt.se/nyheter/inrikes/gott-nytt-ar-2026-ar-slut-skriv-av-dig-i-svts-nyarschatt",
-   "time": "2026-12-31T10:51:53.000Z"
   }
  ],
  "world": [
   {
-   "title": "Tornado hits LA as powerful storm upends California New Year celebrations",
-   "link": "https://www.bbc.co.uk/news/articles/cw622g1xkmn2o",
-   "time": "2027-01-01T02:52:11.000Z"
+   "title": "Israeli strikes kill 13 Palestinians in Gaza, rescuers say",
+   "link": "https://www.bbc.co.uk/news/articles/cmzxx0gyj8k0o",
+   "time": "2027-01-01T11:03:29.000Z"
   },
   {
-   "title": "California's Rose Parade postponed for first time ever over relentless storm",
-   "link": "https://www.bbc.co.uk/news/articles/cm2kkvd35dldo",
-   "time": "2027-01-01T02:43:08.000Z"
+   "title": "Raúl Castro says Cuba will 'overcome obstacles' as Trump says Castros could leave country",
+   "link": "https://www.bbc.co.uk/news/articles/c6d99l5721g3o",
+   "time": "2027-01-01T10:41:37.000Z"
   },
   {
-   "title": "At least 60 dead after avalanche buries Kashmir village",
+   "title": "More than 40 dead and dozens missing in Kashmir avalanche that buried village",
    "link": "https://www.bbc.co.uk/news/articles/cw0778394981o",
-   "time": "2027-01-01T01:43:18.000Z"
+   "time": "2027-01-01T10:06:43.000Z"
   },
   {
-   "title": "Actor Kiefer Sutherland facing charges in alleged assault on Uber driver",
-   "link": "https://www.bbc.co.uk/news/articles/cmwyynz2qyvlo",
-   "time": "2027-01-01T01:08:55.000Z"
+   "title": "'Nothing imminent' planned against Iran, Trump says after reports he was weighing strikes",
+   "link": "https://www.bbc.co.uk/news/articles/ckeqqr4qwpv7o",
+   "time": "2027-01-01T06:13:43.000Z"
   },
   {
-   "title": "South Africans turn to drones to help tackle sky-high crime rate",
-   "link": "https://www.bbc.co.uk/news/articles/cwj33n44y14zo",
-   "time": "2027-01-01T00:38:44.000Z"
+   "title": "Trump raises US auto tariffs on Canada in trade war escalation",
+   "link": "https://www.bbc.co.uk/news/articles/cxr556j571y1o",
+   "time": "2027-01-01T04:10:27.000Z"
   }
  ]
 }
