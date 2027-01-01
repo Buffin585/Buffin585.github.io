@@ -1,6 +1,11 @@
 {
  "sweden": [
   {
+   "title": "Här ringdes 2027 in",
+   "link": "https://www.svt.se/nyheter/inrikes/har-ringdes-2027-in",
+   "time": "2026-12-31T23:20:30.000Z"
+  },
+  {
    "title": "Högt tryck på SOS Alarm under nyårsnatten",
    "link": "https://www.svt.se/nyheter/inrikes/hogt-tryck-pa-sos-alarm-under-nyarsnatten",
    "time": "2026-12-31T16:38:57.000Z"
@@ -19,38 +24,33 @@
    "title": "Gott nytt år, 2026 är slut! Skriv av dig i SVT:s nyårschatt",
    "link": "https://www.svt.se/nyheter/inrikes/gott-nytt-ar-2026-ar-slut-skriv-av-dig-i-svts-nyarschatt",
    "time": "2026-12-31T10:51:53.000Z"
-  },
-  {
-   "title": "Ny spionmyndighet ska bli ”Sveriges MI6”",
-   "link": "https://www.svt.se/nyheter/inrikes/ny-spionmyndighet-ska-bli-sveriges-mi6",
-   "time": "2026-12-31T08:31:21.000Z"
   }
  ],
  "world": [
   {
-   "title": "Trump says US working to get stranded Americans out of Cuba",
-   "link": "https://www.bbc.co.uk/news/articles/c6d99l5721g3o",
-   "time": "2026-12-31T21:46:27.000Z"
-  },
-  {
-   "title": "Cubans tell BBC in Havana they want lives to improve but question whether US strikes will help",
-   "link": "https://www.bbc.co.uk/news/articles/crvgg8qxqn5wo",
-   "time": "2026-12-31T21:12:28.000Z"
-  },
-  {
-   "title": "'The toughest year for Cubans' - BBC reports from Havana",
-   "link": "https://www.bbc.co.uk/news/videos/crx22yjz8q5eo",
-   "time": "2026-12-31T21:09:02.000Z"
-  },
-  {
-   "title": "Russia and Ukraine exchange more prisoners as new year ceasefire holds despite claims of violations",
-   "link": "https://www.bbc.co.uk/news/articles/ckz66dxqwvqyo",
-   "time": "2026-12-31T20:15:31.000Z"
+   "title": "Tornado hits LA as powerful storm upends California New Year celebrations",
+   "link": "https://www.bbc.co.uk/news/articles/cw622g1xkmn2o",
+   "time": "2027-01-01T02:52:11.000Z"
   },
   {
    "title": "California's Rose Parade postponed for first time ever over relentless storm",
    "link": "https://www.bbc.co.uk/news/articles/cm2kkvd35dldo",
-   "time": "2026-12-31T18:59:27.000Z"
+   "time": "2027-01-01T02:43:08.000Z"
+  },
+  {
+   "title": "At least 60 dead after avalanche buries Kashmir village",
+   "link": "https://www.bbc.co.uk/news/articles/cw0778394981o",
+   "time": "2027-01-01T01:43:18.000Z"
+  },
+  {
+   "title": "Actor Kiefer Sutherland facing charges in alleged assault on Uber driver",
+   "link": "https://www.bbc.co.uk/news/articles/cmwyynz2qyvlo",
+   "time": "2027-01-01T01:08:55.000Z"
+  },
+  {
+   "title": "South Africans turn to drones to help tackle sky-high crime rate",
+   "link": "https://www.bbc.co.uk/news/articles/cwj33n44y14zo",
+   "time": "2027-01-01T00:38:44.000Z"
   }
  ]
 }
